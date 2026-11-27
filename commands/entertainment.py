@@ -29,8 +29,8 @@ async def all_user(message: Message, db: UserDatabase):
         user_data = await db.get_user(user_id)
         if user_data:
             safe_name = html.escape(user_data['username'])
-            mes += f'<a href="tg://user?id={user_id}">{safe_name}</a> '
-     await message.answer(mes, parse_mode="HTML")
+            mes += f'<a href="tg://user?id={user_id}">{safe_name}</a>'
+    await message.answer(mes, parse_mode="HTML")
 
 @router.message(Command("save"))
 async def save_reply_message(message: Message, db: UserDatabase):

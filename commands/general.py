@@ -45,7 +45,7 @@ async def del_profile(message: Message, state: FSMContext):
         builder.adjust(1)
         await message.answer('Что именно удалить?', reply_markup=builder.as_markup())
     else:
-         await message.answer("Вы уверены, что хотите удалить аккаунт? Напишите да/нет")
+        await message.answer("Вы уверены, что хотите удалить аккаунт? Напишите да/нет")
         await state.set_state(Delete.waiting_for_delete)
 
 @router.message(Command("help"))
