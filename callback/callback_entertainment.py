@@ -6,6 +6,8 @@ from aiogram.types import CallbackQuery
 from database import UserDatabase
 from state.group import Citation, CreateEvent
 from aiogram.filters.callback_data import CallbackData
+from aiogram.utils.keyboard import InlineKeyboardBuilder
+from aiogram.types import InlineKeyboardButton
 router = Router()
 
 class DeleteEventCallback(CallbackData, prefix="del_evt"):
