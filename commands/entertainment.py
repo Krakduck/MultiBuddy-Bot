@@ -18,7 +18,10 @@ async def random_user(message: Message, db: UserDatabase):
         # html.escape превратит небезопасные <, >, & в безопасные сущности
         safe_name = html.escape(user_data['username'])
         mes = f'<a href="tg://user?id={random_id}">{safe_name}</a>'
-        await message.edit_text(mes, parse_mode="HTML")
+        try:
+            await message.edit_text(mes, parse_mode="HTML")
+        except:
+            await message.answer(mes, parse_mode="HTML")
 
 @router.message(Command("all"))
 async def all_user(message: Message, db: UserDatabase):
@@ -30,21 +33,33 @@ async def all_user(message: Message, db: UserDatabase):
         if user_data:
             safe_name = html.escape(user_data['username'])
             mes += f'<a href="tg://user?id={user_id}">{safe_name}</a> '
-    await message.edit_text(mes, parse_mode="HTML")
+    try:
+        await message.edit_text(mes, parse_mode="HTML")
+    except:
+        await message.answer(mes, parse_mode="HTML")
 
 @router.message(Command("save"))
 async def save_reply_message(message: Message, db: UserDatabase):
     if not message.reply_to_message:
-        await message.edit_text("❌ Эту команду нужно вызывать в ответ на сообщение, которое вы хотите сохранить!")
+        try:
+            await message.edit_text("❌ Эту команду нужно вызывать в ответ на сообщение, которое вы хотите сохранить!")
+        except:
+            await message.answer("❌ Эту команду нужно вызывать в ответ на сообщение, которое вы хотите сохранить!")
         return
 
     target_message = message.reply_to_message
     text=target_message.text
     tg_id = target_message.from_user.id
     if await db.save_citation(tg_id, text):
-        await message.edit_text("Сообщение успешно сохранено!")
+        try:
+            await message.edit_text("Сообщение успешно сохранено!")
+        except:
+            await message.answer("Сообщение успешно сохранено!")
     else:
-        await message.edit_text("Произошла ошибка сохранения!")
+        try:
+            await message.edit_text("Произошла ошибка сохранения!")
+        except:
+            await message.answer("Произошла ошибка сохранения!")
 
 @router.message(Command("citations"))
 async def citations(message: Message):
@@ -58,10 +73,10 @@ async def citations(message: Message):
         callback_data="someone_citations"
     ))
     builder.adjust(1)
-    await message.edit_text(
-        "Выбери, что тебя интересует 👇",
-        reply_markup=builder.as_markup()
-    )
+    try:
+        await message.edit_text("Выбери, что тебя интересует 👇",reply_markup=builder.as_markup())
+    except:
+        await message.answer("Выбери, что тебя интересует 👇",reply_markup=builder.as_markup())
 
 @router.message(Command("event"))
 async def counter(message: Message):
@@ -79,10 +94,10 @@ async def counter(message: Message):
         callback_data="continue_event"
     ))
     builder.adjust(1)
-    await message.edit_text(
-        "Выбери, что тебя интересует 👇",
-        reply_markup=builder.as_markup()
-    )
+    try:
+        await message.edit_text( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
+    except:
+        await message.answer( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
 
 @router.message()
 async def echo_message(message: Message, db: UserDatabase):
@@ -106,4 +121,7 @@ async def echo_message(message: Message, db: UserDatabase):
                 if mes is None:
                     continue
                 else:
-                    await message.edit_text(f'{word} сказал/а: "{mes}"')
+                    try:
+                        await message.edit_text(f'{word} сказал/а: "{mes}"')
+                    except:
+                        await message.answer(f'{word} сказал/а: "{mes}"')
