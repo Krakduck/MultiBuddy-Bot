@@ -5,7 +5,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
 from database import UserDatabase
-from state.group import Delete
+from State.group import Delete
 from config import admin_id
 
 router = Router()

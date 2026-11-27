@@ -11,7 +11,7 @@ from database import UserDatabase
 from commands import general, expenses, entertainment
 from callback import callback_general
 from callback import callback_entertainment
-from state import state
+from State import state
 from config import bot_token
 
 # Создаем роутер (маршрутизатор) для наших обработчиков
