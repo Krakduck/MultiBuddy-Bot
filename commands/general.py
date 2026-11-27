@@ -19,7 +19,10 @@ async def start_reg(message: Message, db: UserDatabase):
         if user_id == 1422346075:
             is_admin = True
         await db.add_user(user_id, is_admin, name, None)
-        await message.answer('Пожалуйста, измените имя в настройках профиля, чтобы участники беседы понимали кто Вы')
+        try:
+            await message.edit_text('Пожалуйста, измените имя в настройках профиля, чтобы участники беседы понимали кто Вы')
+        except:
+            await message.answer('Пожалуйста, измените имя в настройках профиля, чтобы участники беседы понимали кто Вы')
     await help_user(message)
 
 @router.message(Command("profile"))
@@ -34,10 +37,10 @@ async def call_menu(message: Message):
         callback_data="auto_answer"
     ))
     builder.adjust(1)
-    await message.answer(
-        "Выбери, что тебя интересует 👇",
-        reply_markup=builder.as_markup()
-    )
+    try:
+        await message.edit_text( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
+    except:
+        await message.answer( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
 
 @router.message(Command("del_profile"))
 async def del_profile(message: Message, state: FSMContext):

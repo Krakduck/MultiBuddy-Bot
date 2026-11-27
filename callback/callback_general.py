@@ -34,9 +34,15 @@ async def delete_admin(callback: CallbackQuery, db: UserDatabase):
 async def delete_all(callback: CallbackQuery, db: UserDatabase):
     await callback.answer()
     if await db.delete_all_users():
-        await callback.message.answer("База успешна удалена")
+        try:
+            await callback.message.edit_message_text("База успешна удалена")
+        except:
+            await callback.message.answer("База успешна удалена")
     else:
-        await callback.message.answer("Что-то пошло не так")
+        try:
+            await callback.message.edit_message_text("Что-то пошло не так")
+        except:
+            await callback.message.answer("Что-то пошло не так")
 
 @router.callback_query(F.data == "user_info")
 async def process_user_info(callback: CallbackQuery, db: UserDatabase):
@@ -46,6 +52,12 @@ async def process_user_info(callback: CallbackQuery, db: UserDatabase):
     user = await db.get_user(callback.from_user.id)
     if user:
         text = format_user_profile(user)  # Используем общую функцию
-        await callback.message.answer(text)
+        try:
+            await callback.message.edit_message_text(text)
+        except:
+            await callback.message.answer(text)
     else:
-        await callback.message.answer("❌ Вы не зарегистрированы. Напишите /start")
+        try:
+            await callback.message.edit_message_text("❌ Вы не зарегистрированы. Напишите /start")
+        except:
+            await callback.message.answer("❌ Вы не зарегистрированы. Напишите /start")
