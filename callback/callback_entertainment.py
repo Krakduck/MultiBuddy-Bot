@@ -5,8 +5,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
 from database import UserDatabase
 from state.group import Citation, CreateEvent
-from aiogram.types import CallbackData
-
+from aiogram.filters.callback_data import CallbackData
 router = Router()
 
 class DeleteEventCallback(CallbackData, prefix="del_evt"):
