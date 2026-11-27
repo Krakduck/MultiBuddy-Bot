@@ -5,6 +5,7 @@ from aiogram.fsm.context import FSMContext
 from main import admin_id
 from database import UserDatabase
 from state.group import Spent
+from config import admin_id
 
 router = Router()
 

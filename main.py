@@ -13,9 +13,7 @@ from commands import general, expenses, entertainment
 from callback import callback_general
 from callback import callback_entertainment
 from state import state
-
-bot_token = os.getenv('BOT_TOKEN')
-admin_id = int(os.getenv('ADMIN_ID'))
+from config import bot_token
 
 # Создаем роутер (маршрутизатор) для наших обработчиков
 router = Router()
