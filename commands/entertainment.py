@@ -4,6 +4,8 @@ from aiogram.types import Message
 import random
 import html
 from database import UserDatabase
+from aiogram.utils.keyboard import InlineKeyboardBuilder
+from aiogram.types import InlineKeyboardButton
 
 router = Router()
 
