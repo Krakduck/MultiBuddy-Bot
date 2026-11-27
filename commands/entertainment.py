@@ -18,7 +18,7 @@ async def random_user(message: Message, db: UserDatabase):
         # html.escape превратит небезопасные <, >, & в безопасные сущности
         safe_name = html.escape(user_data['username'])
         mes = f'<a href="tg://user?id={random_id}">{safe_name}</a>'
-        await message.edit_message_text(mes, parse_mode="HTML")
+        await message.edit_text(mes, parse_mode="HTML")
 
 @router.message(Command("all"))
 async def all_user(message: Message, db: UserDatabase):
@@ -30,21 +30,21 @@ async def all_user(message: Message, db: UserDatabase):
         if user_data:
             safe_name = html.escape(user_data['username'])
             mes += f'<a href="tg://user?id={user_id}">{safe_name}</a> '
-    await message.edit_message_text(mes, parse_mode="HTML")
+    await message.edit_text(mes, parse_mode="HTML")
 
 @router.message(Command("save"))
 async def save_reply_message(message: Message, db: UserDatabase):
     if not message.reply_to_message:
-        await message.edit_message_text("❌ Эту команду нужно вызывать в ответ на сообщение, которое вы хотите сохранить!")
+        await message.edit_text("❌ Эту команду нужно вызывать в ответ на сообщение, которое вы хотите сохранить!")
         return
 
     target_message = message.reply_to_message
     text=target_message.text
     tg_id = target_message.from_user.id
     if await db.save_citation(tg_id, text):
-        await message.edit_message_text("Сообщение успешно сохранено!")
+        await message.edit_text("Сообщение успешно сохранено!")
     else:
-        await message.edit_message_text("Произошла ошибка сохранения!")
+        await message.edit_text("Произошла ошибка сохранения!")
 
 @router.message(Command("citations"))
 async def citations(message: Message):
@@ -58,7 +58,7 @@ async def citations(message: Message):
         callback_data="someone_citations"
     ))
     builder.adjust(1)
-    await message.edit_message_text(
+    await message.edit_text(
         "Выбери, что тебя интересует 👇",
         reply_markup=builder.as_markup()
     )
@@ -79,7 +79,7 @@ async def counter(message: Message):
         callback_data="continue_event"
     ))
     builder.adjust(1)
-    await message.edit_message_text(
+    await message.edit_text(
         "Выбери, что тебя интересует 👇",
         reply_markup=builder.as_markup()
     )
@@ -106,4 +106,4 @@ async def echo_message(message: Message, db: UserDatabase):
                 if mes is None:
                     continue
                 else:
-                    await message.edit_message_text(f'{word} сказал/а: "{mes}"')
+                    await message.edit_text(f'{word} сказал/а: "{mes}"')
