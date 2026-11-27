@@ -1,6 +1,7 @@
 import asyncio
 from aiogram import Bot, Dispatcher, Router, F
-from aiogram.filters import Command,CallbackData
+from aiogram.filters import Command
+from aiogram.filters.callback_data import CallbackData
 from aiogram.types import Message, CallbackQuery, InlineKeyboardButton
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
