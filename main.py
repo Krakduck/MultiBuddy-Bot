@@ -7,8 +7,6 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-import random
-import html
 import os
 from database import UserDatabase
 from commands import general, expenses, entertainment
