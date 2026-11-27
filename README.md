@@ -33,7 +33,7 @@
 1. Клонируйте репозиторий:
    ```bash
    git clone [https://github.com/Krakduck/MultiBuddy-Bot.git](https://github.com/Krakduck/MultiBuddy-Bot.git)
-   cd project-name
+   cd MultiBuddy-Bot
    
 2. Установите зависимости:
    ```bash
@@ -51,6 +51,3 @@ ADMIN_ID — ваш числовой Telegram ID (можно узнать чер
 4. Запустите проект:
    ```bash
    python main.py
-
-
-  
