@@ -5,7 +5,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
 from database import UserDatabase
 from state.group import Citation, CreateEvent
-from aiogram.types import CallbackQuery
+from aiogram.types import CallbackData
 
 router = Router()
 
