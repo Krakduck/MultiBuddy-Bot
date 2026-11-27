@@ -20,9 +20,9 @@ def format_user_profile(user_data: dict) -> str:
 async def delete_admin(callback: CallbackQuery, db: UserDatabase):
     await callback.answer()
     if await db.delete_user(callback.from_user.id):
-        await callback.message.answer("Ваш аккаунт удален")
+        await callback.message.edit_message_text("Ваш аккаунт удален")
     else:
-        await callback.message.answer("Что-то пошло не так")
+        await callback.message.edit_message_text("Что-то пошло не так")
 
 @router.callback_query(F.data == "delete_all")
 async def delete_all(callback: CallbackQuery, db: UserDatabase):

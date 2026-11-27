@@ -48,7 +48,7 @@ async def create_event(callback: CallbackQuery):
         callback_data="manual_counter"
     ))
     builder.adjust(1)
-    await callback.edit_message_text(
+    await callback.message.edit_message_text(
         "Выберите режим события",
         reply_markup=builder.as_markup()
     )
@@ -67,9 +67,9 @@ async def delete_event(callback: CallbackQuery, db: UserDatabase):
                 callback_data=DeleteEventCallback(event_id=ev_id).pack()
             ))
         builder.adjust(1)
-        await callback.message.answer("Выберите событие для удаления:", reply_markup=builder.as_markup())
+        await callback.message.edit_message_text("Выберите событие для удаления:", reply_markup=builder.as_markup())
     else:
-        await callback.message.answer("У вас пока нет созданных событий.")
+        await callback.message.edit_message_text("У вас пока нет созданных событий.")
 
 @router.callback_query(F.data == "continue_event")
 async def continue_event(callback: CallbackQuery,  db: UserDatabase):
@@ -111,7 +111,7 @@ async def manual_counter(callback: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data == "auto_answer")
 async def set_auto_answer(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
-    await callback.message.answer('Напишите в чат фразу, которой бот будет отвечать на то, когда вас упоминают')
+    await callback.message.edit_message_text('Напишите в чат фразу, которой бот будет отвечать на то, когда вас упоминают')
     await state.set_state(Answer.waiting_for_answer)
 
 @router.callback_query(DeleteEventCallback.filter())

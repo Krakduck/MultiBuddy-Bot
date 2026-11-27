@@ -24,11 +24,11 @@ async def debt_await(message: Message, db: UserDatabase):
 async def clear_debt(message: Message, db: UserDatabase):
     if message.from_user.id == admin_id:
         if await db.clear_debt(message.chat.id):
-            await message.answer('Все долги списаны!')
+            await message.edit_message_text('Все долги списаны!')
         else:
-            await message.answer('Что-то пошло не так')
+            await message.edit_message_text('Что-то пошло не так')
     else:
-        await message.answer('Долги списать может только админ')
+        await message.edit_message_text('Долги списать может только админ')
 
 async def debts(message: Message,db: UserDatabase):
     users= await db.get_all_users_id()
