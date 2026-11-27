@@ -21,13 +21,13 @@ async def delete_admin(callback: CallbackQuery, db: UserDatabase):
     await callback.answer()
     if await db.delete_user(callback.from_user.id):
         try:
-            await callback.message.edit_message_text("Ваш аккаунт удален")
-        except:
-            await callback.message.answer("<UNK> <UNK> <UNK>")
+            await callback.message.edit_text("Ваш аккаунт удален")
+        except Exception:
+            await callback.message.answer("Ваш аккаунт удален")
     else:
         try:
-            await callback.message.edit_message_text("Что-то пошло не так")
-        except:
+            await callback.message.edit_text("Что-то пошло не так")
+        except Exception:
             await callback.message.answer("Что-то пошло не так")
 
 @router.callback_query(F.data == "delete_all")
@@ -35,29 +35,28 @@ async def delete_all(callback: CallbackQuery, db: UserDatabase):
     await callback.answer()
     if await db.delete_all_users():
         try:
-            await callback.message.edit_message_text("База успешна удалена")
-        except:
+            await callback.message.edit_text("База успешна удалена")
+        except Exception:
             await callback.message.answer("База успешна удалена")
     else:
         try:
-            await callback.message.edit_message_text("Что-то пошло не так")
-        except:
+            await callback.message.edit_text("Что-то пошло не так")
+        except Exception:
             await callback.message.answer("Что-то пошло не так")
 
 @router.callback_query(F.data == "user_info")
 async def process_user_info(callback: CallbackQuery, db: UserDatabase):
-    # Гасим анимацию загрузки на кнопке
     await callback.answer()
 
     user = await db.get_user(callback.from_user.id)
     if user:
-        text = format_user_profile(user)  # Используем общую функцию
+        text = format_user_profile(user)
         try:
-            await callback.message.edit_message_text(text)
-        except:
-            await callback.message.answer(text)
+            await callback.message.edit_text(text, parse_mode="Markdown")
+        except Exception:
+            await callback.message.answer(text, parse_mode="Markdown")
     else:
         try:
-            await callback.message.edit_message_text("❌ Вы не зарегистрированы. Напишите /start")
-        except:
+            await callback.message.edit_text("❌ Вы не зарегистрированы. Напишите /start")
+        except Exception:
             await callback.message.answer("❌ Вы не зарегистрированы. Напишите /start")

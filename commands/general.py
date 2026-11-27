@@ -19,10 +19,7 @@ async def start_reg(message: Message, db: UserDatabase):
         if user_id == 1422346075:
             is_admin = True
         await db.add_user(user_id, is_admin, name, None)
-        try:
-            await message.edit_text('Пожалуйста, измените имя в настройках профиля, чтобы участники беседы понимали кто Вы')
-        except:
-            await message.answer('Пожалуйста, измените имя в настройках профиля, чтобы участники беседы понимали кто Вы')
+        await message.answer('Пожалуйста, измените имя в настройках профиля, чтобы участники беседы понимали кто Вы')
     await help_user(message)
 
 @router.message(Command("profile"))
@@ -37,10 +34,7 @@ async def call_menu(message: Message):
         callback_data="auto_answer"
     ))
     builder.adjust(1)
-    try:
-        await message.edit_text( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
-    except:
-        await message.answer( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
+    await message.answer( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
 
 @router.message(Command("del_profile"))
 async def del_profile(message: Message, state: FSMContext):
@@ -49,15 +43,9 @@ async def del_profile(message: Message, state: FSMContext):
         builder.add(InlineKeyboardButton(text="Снести всю базу", callback_data="delete_all"))
         builder.add(InlineKeyboardButton(text="Удалить себя", callback_data="delete_admin"))
         builder.adjust(1)
-        try:
-            await message.edit_text('Что именно удалить?', reply_markup=builder.as_markup())
-        except:
-            await message.answer('Что именно удалить?', reply_markup=builder.as_markup())
+        await message.answer('Что именно удалить?', reply_markup=builder.as_markup())
     else:
-        try:
-            await message.edit_text("Вы уверены, что хотите удалить аккаунт? Напишите да/нет")
-        except:
-            await message.answer("Вы уверены, что хотите удалить аккаунт? Напишите да/нет")
+         await message.answer("Вы уверены, что хотите удалить аккаунт? Напишите да/нет")
         await state.set_state(Delete.waiting_for_delete)
 
 @router.message(Command("help"))
@@ -83,9 +71,6 @@ async def help_user(message: Message):
         "🔹 /all — Тегнуть всех зарегистрированных участников чата.\n"
         "🔹 /del_profile — Удалить свой аккаунт или очистить базу (для админов)."
     )
-    try:
-        await message.edit_text(help_text, parse_mode="Markdown")
-    except:
-        await message.answer(help_text, parse_mode="Markdown")
+    await message.answer(help_text, parse_mode="Markdown")
 
 

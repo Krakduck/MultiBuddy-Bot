@@ -11,10 +11,10 @@ from aiogram.types import InlineKeyboardButton
 router = Router()
 
 class DeleteEventCallback(CallbackData, prefix="del_evt"):
-    event_id: int  # Передаем ID события как число
+    event_id: int
 
 class ContinueEventCallback(CallbackData, prefix="cont_evt"):
-    event_id: int  # Передаем ID события как число
+    event_id: int
 
 @router.callback_query(F.data == "all_citations")
 async def process_all_citations(callback: CallbackQuery, db: UserDatabase):
@@ -49,9 +49,9 @@ async def create_event(callback: CallbackQuery):
     ))
     builder.adjust(1)
     try:
-        await callback.message.edit_message_text("Выберите режим события",reply_markup=builder.as_markup())
-    except:
-        await callback.message.answer("Выберите режим события",reply_markup=builder.as_markup())
+        await callback.message.edit_text("Выберите режим события", reply_markup=builder.as_markup())
+    except Exception:
+        await callback.message.answer("Выберите режим события", reply_markup=builder.as_markup())
 
 @router.callback_query(F.data == "del_event")
 async def delete_event(callback: CallbackQuery, db: UserDatabase):
@@ -68,13 +68,13 @@ async def delete_event(callback: CallbackQuery, db: UserDatabase):
             ))
         builder.adjust(1)
         try:
-            await callback.message.edit_message_text("Выберите событие для удаления:", reply_markup=builder.as_markup())
-        except:
+            await callback.message.edit_text("Выберите событие для удаления:", reply_markup=builder.as_markup())
+        except Exception:
             await callback.message.answer("Выберите событие для удаления:", reply_markup=builder.as_markup())
     else:
         try:
-            await callback.message.edit_message_text("У вас пока нет созданных событий.")
-        except:
+            await callback.message.edit_text("У вас пока нет созданных событий.")
+        except Exception:
             await callback.message.answer("У вас пока нет созданных событий.")
 
 @router.callback_query(F.data == "continue_event")
@@ -92,27 +92,22 @@ async def continue_event(callback: CallbackQuery,  db: UserDatabase):
             ))
         builder.adjust(1)
         try:
-            await callback.message.edit_message_text("Выберите событие для продления серии:", reply_markup=builder.as_markup())
-        except:
+            await callback.message.edit_text("Выберите событие для продления серии:", reply_markup=builder.as_markup())
+        except Exception:
             await callback.message.answer("Выберите событие для продления серии:", reply_markup=builder.as_markup())
     else:
         try:
-            await callback.message.edit_message_text("У вас пока нет созданных событий.")
-        except:
+            await callback.message.edit_text("У вас пока нет созданных событий.")
+        except Exception:
             await callback.message.answer("У вас пока нет созданных событий.")
 
 @router.callback_query(F.data == "auto_counter")
 async def auto_counter(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
-    await state.update_data(counter_type="auto")  #CreateEvent(StatesGroup)
-   #                                                        └── waiting_for_event (State)  <-- Пользователь "находится" здесь
-
-                                                        #FSMContext (Память для текущего пользователя):
-                                                           #├── Cостояние: CreateEvent.waiting_for_event
-                                                           #└── Данные (Data): {"counter_type": "automatic"} <-- Параметр хранится тут
+    await state.update_data(counter_type="auto")
     try:
-        await callback.message.edit_message_text('Напиши название события')
-    except:
+        await callback.message.edit_text('Напиши название события')
+    except Exception:
         await callback.message.answer('Напиши название события')
     await state.set_state(CreateEvent.waiting_for_event)
 
@@ -121,8 +116,8 @@ async def manual_counter(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     await state.update_data(counter_type="manual")
     try:
-        await callback.message.edit_message_text('Напиши название события')
-    except:
+        await callback.message.edit_text('Напиши название события')
+    except Exception:
         await callback.message.answer('Напиши название события')
     await state.set_state(CreateEvent.waiting_for_event)
 
@@ -130,8 +125,8 @@ async def manual_counter(callback: CallbackQuery, state: FSMContext):
 async def set_auto_answer(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     try:
-        await callback.message.edit_message_text('Напишите в чат фразу, которой бот будет отвечать на то, когда вас упоминают')
-    except:
+        await callback.message.edit_text('Напишите в чат фразу, которой бот будет отвечать на то, когда вас упоминают')
+    except Exception:
         await callback.message.answer('Напишите в чат фразу, которой бот будет отвечать на то, когда вас упоминают')
     await state.set_state(Answer.waiting_for_answer)
 
@@ -140,8 +135,8 @@ async def process_delete_event(callback: CallbackQuery, callback_data: DeleteEve
     target_id = callback_data.event_id
     await db.delete_event(target_id)
     try:
-        await callback.message.edit_message_text("Событие успешно удалено!")
-    except:
+        await callback.message.edit_text("Событие успешно удалено!")
+    except Exception:
         await callback.message.answer("Событие успешно удалено!")
 
 @router.callback_query(ContinueEventCallback.filter())
@@ -149,12 +144,11 @@ async def process_continue_event(callback: CallbackQuery, callback_data: Continu
     target_id = callback_data.event_id
     if await db.event_continue_streak(target_id):
         try:
-            await callback.message.edit_message_text("Событие успешно продлено!")
-        except:
-            await callback.message.answer("<UNK> <UNK> <UNK>!")
+            await callback.message.edit_text("Событие успешно продлено!")
+        except Exception:
+            await callback.message.answer("Событие успешно продлено!")
     else:
         try:
-            await callback.message.edit_message_text("Ошибка продления!")
-        except:
-            await callback.message.answer("<UNK> <UNK> <UNK>")
-
+            await callback.message.edit_text("Ошибка продления!")
+        except Exception:
+            await callback.message.answer("Ошибка продления!")

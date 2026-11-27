@@ -10,13 +10,7 @@ router = Router()
 
 @router.message(Command("spent"))
 async def spent(message: Message, state: FSMContext):
-    try:
-        await message.edit_text('Напиши сообщение в формате "сумма описание имя"\n'
-                         'К примеру, 1000 пицца все,\n'
-                         '25 рублей вода @123.\n'
-                         'Учти, что в поле "имя" нужно писать либо юзернейм человека, либо "все"')
-    except:
-        await message.answer('Напиши сообщение в формате "сумма описание имя"\n'
+    await message.answer('Напиши сообщение в формате "сумма описание имя"\n'
                          'К примеру, 1000 пицца все,\n'
                          '25 рублей вода @123.\n'
                          'Учти, что в поле "имя" нужно писать либо юзернейм человека, либо "все"')
@@ -30,20 +24,11 @@ async def debt_await(message: Message, db: UserDatabase):
 async def clear_debt(message: Message, db: UserDatabase):
     if message.from_user.id == admin_id:
         if await db.clear_debt(message.chat.id):
-            try:
-                await message.edit_text('Все долги списаны!')
-            except:
-                await message.answer('Все долги списаны!')
+            await message.answer('Все долги списаны!')
         else:
-            try:
-                await message.edit_text('Что-то пошло не так')
-            except:
-                await message.answer('Что-то пошло не так')
+            await message.answer('Что-то пошло не так')
     else:
-        try:
-            await message.edit_text('Долги списать может только админ')
-        except:
-            await message.answer('Долги списать может только админ')
+        await message.answer('Долги списать может только админ')
 
 async def debts(message: Message,db: UserDatabase):
     users= await db.get_all_users_id()
