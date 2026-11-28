@@ -56,6 +56,10 @@ async def citations(message: Message):
         text="Цитаты конкретного человека",
         callback_data="someone_citations"
     ))
+    builder.add(InlineKeyboardButton(
+        text="Удалить цитаты",
+        callback_data="del_citations"
+    ))
     builder.adjust(1)
     await message.answer("Выбери, что тебя интересует 👇",reply_markup=builder.as_markup())
 

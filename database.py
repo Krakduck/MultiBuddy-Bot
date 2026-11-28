@@ -40,17 +40,6 @@ class UserDatabase:
                                     )
                                 ''')
                 await cursor.execute('''
-                                    CREATE TABLE IF NOT EXISTS expenses (
-                                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                                        chat_id INTEGER NOT NULL,
-                                        buyer_id INTEGER NOT NULL,
-                                        amount REAL NOT NULL,
-                                        description TEXT,
-                                        debtor_id INTEGER, -- Здесь будет ID друга или None (если на всех)
-                                        FOREIGN KEY (buyer_id) REFERENCES users (telegram_id),
-                                        FOREIGN KEY (debtor_id) REFERENCES users (telegram_id)
-                                    ) ''')
-                await cursor.execute('''
                                     CREATE TABLE IF NOT EXISTS citations (
                                         telegram_id INTEGER ,
                                         text TEXT NOT NULL
@@ -178,46 +167,6 @@ class UserDatabase:
             logger.info(f"ошибка:{e}")
             return False
 
-    async def add_transaction(self,chat_id, buyer_id, amount, description, debtor_id):
-        try:
-            async with aiosqlite.connect(self.db_path) as connection:
-                async with connection.cursor() as cursor:
-                     await cursor.execute(
-                         'INSERT INTO expenses (chat_id, buyer_id, amount, description, debtor_id) VALUES (?, ?, ?, ?, ?)',
-                         (chat_id, buyer_id, amount, description, debtor_id)
-                     )
-                     await connection.commit()
-            return True
-        except Exception as e:
-            logger.info(f"Ошибка добавления: {e}")
-            return False
-
-    async def get_transaction(self,chat_id):
-        try:
-            async with aiosqlite.connect(self.db_path) as connection:
-                # Включаем режим, чтобы строки из БД возвращались как словари
-                connection.row_factory = aiosqlite.Row
-                async with connection.cursor() as cursor:
-                    # Запрашиваем ВСЕ поля (*) из таблицы расходов
-                    await cursor.execute("SELECT * FROM expenses WHERE chat_id = ?",(chat_id,))
-                    data = await cursor.fetchall()
-            return data
-        except Exception as e:
-            logger.info(f"Ошибка при получении транзакций: {e}")
-            return []
-
-    async def clear_debt(self,chat_id):
-        try:
-            async with aiosqlite.connect(self.db_path) as connection:
-                async with connection.cursor() as cursor:
-                    await cursor.execute(f"DELETE FROM expenses WHERE chat_id = ?",(chat_id,))
-                    await connection.commit()
-
-            return True
-        except Exception as e:
-            logger.info(f"ошибка:{e}")
-            return False
-
     async def save_citation(self,telegram_id,text):
         try:
             async with aiosqlite.connect(self.db_path) as connection:
@@ -256,6 +205,19 @@ class UserDatabase:
         except Exception as e:
             logger.error(f"Ошибка поиска: {e}")  # Для ошибок лучше использовать logger.error
             return None
+
+    async def delete_citation(self):
+        try:
+            async with aiosqlite.connect(self.db_path) as connection:
+                async with connection.cursor() as cursor:
+                    query = f"DELETE * FROM citations"
+                    await cursor.fetchall()
+                    await connection.commit()
+
+            return True
+        except Exception as e:
+            logger.info(f"ошибка: {e}")
+            return False
 
     async def get_all_citation(self):
         try:

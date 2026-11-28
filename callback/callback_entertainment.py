@@ -3,6 +3,8 @@ from aiogram.filters import Command
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
+from config import admin_id
+
 from database import UserDatabase
 from States.group import Citation, CreateEvent, Answer
 from aiogram.filters.callback_data import CallbackData
@@ -36,6 +38,17 @@ async def someone_citations(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
     await callback.message.answer('Напиши юз человека, чьи цитаты хочешь посмотреть ')
     await state.set_state(Citation.waiting_for_citation)
+
+@router.callback_query(F.data == "del_citations")
+async def process_all_citations(callback: CallbackQuery, db: UserDatabase):
+    await callback.answer()
+    if callback.message.id==admin_id:
+        if await db.delete_citation():
+            await callback.message.answer("Все цитаты удалены")
+        else:
+            await callback.message.answer("Ошибка удаления")
+    else:
+        await callback.message.answer("У вас нет прав админа")
 
 @router.callback_query(F.data == "view_event")
 async def someone_citations(callback: CallbackQuery, db: UserDatabase):
