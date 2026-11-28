@@ -3,7 +3,6 @@ from aiogram.filters import Command
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
-from config import admin_id
 
 from database import UserDatabase
 from States.group import Citation, CreateEvent, Answer
@@ -32,6 +31,8 @@ async def process_all_citations(callback: CallbackQuery, db: UserDatabase):
         mes+=f'{username} сказал:\n"{citation}"\n\n'
     if mes:
         await callback.message.answer(mes)
+    else:
+        await callback.message.answer("У вас пока нет цитат")
 
 @router.callback_query(F.data == "someone_citations")
 async def someone_citations(callback: CallbackQuery, state: FSMContext):

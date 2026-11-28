@@ -1,23 +1,12 @@
 from aiogram import Router
 from aiogram.filters import Command
 from aiogram.types import Message
-import random
+import logging
 import html
 from database import UserDatabase
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
 router = Router()
-
-@router.message(Command("random"))
-async def random_user(message: Message, db: UserDatabase):
-    users = await db.get_all_users_id()
-    if users:
-        random_id = random.choice(users)
-        user_data=await db.get_user(random_id)
-        # html.escape превратит небезопасные <, >, & в безопасные сущности
-        safe_name = html.escape(user_data['username'])
-        mes = f'<a href="tg://user?id={random_id}">{safe_name}</a>'
-        await message.answer(mes, parse_mode="HTML")
 
 @router.message(Command("all"))
 async def all_user(message: Message, db: UserDatabase):
@@ -28,7 +17,7 @@ async def all_user(message: Message, db: UserDatabase):
         user_data = await db.get_user(user_id)
         if user_data:
             safe_name = html.escape(user_data['username'])
-            mes += f'<a href="tg://user?id={user_id}">{safe_name}</a>'
+            mes += f'<a href="tg://user?id={user_id}">{safe_name}</a> '
     await message.answer(mes, parse_mode="HTML")
 
 @router.message(Command("save"))
@@ -101,7 +90,9 @@ async def echo_message(message: Message, db: UserDatabase):
             #            # успел ли этот @username хоть раз отметиться в боте
             #            tg_id = await db.get_user_by_username(word)
             tg_id =await db.get_user_by_username(word.lower())
+            logging.info(f"tg_id {tg_id}")
             data=await db.get_user(tg_id)
+            logging.info(f"ответ пользователя {data}")
             if data:
                 mes=data['auto_answer']
                 if mes is None:
