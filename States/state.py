@@ -1,4 +1,4 @@
-from State.group import Citation, CreateEvent, Delete, Answer
+from States.group import Citation, CreateEvent, Delete, Answer
 from aiogram import Router,Bot
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext

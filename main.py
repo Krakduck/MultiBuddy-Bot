@@ -11,7 +11,7 @@ from database import UserDatabase
 from commands import general,entertainment
 from callback import callback_general
 from callback import callback_entertainment
-from State import state
+from States import state
 from config import bot_token
 import logging
 
