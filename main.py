@@ -13,6 +13,7 @@ from callback import callback_general
 from callback import callback_entertainment
 from State import state
 from config import bot_token
+import logging
 
 # Создаем роутер (маршрутизатор) для наших обработчиков
 router = Router()
@@ -34,6 +35,15 @@ async def main():
     dp.include_router(callback_entertainment.router)
 
     dp.include_router(state.router)
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
+        handlers=[
+            logging.StreamHandler()
+        ],
+        force=True
+    )
 
     # 3. А вот так мы запускаем создание таблицы при старте!
     print("Создаем таблицы в базе данных...")
