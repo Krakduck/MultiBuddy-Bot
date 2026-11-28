@@ -63,6 +63,10 @@ async def citations(message: Message):
 async def counter(message: Message):
     builder = InlineKeyboardBuilder()
     builder.add(InlineKeyboardButton(
+        text="Показать события",
+        callback_data="view_event"
+    ))
+    builder.add(InlineKeyboardButton(
         text="Создать событие",
         callback_data="create_event"
     ))

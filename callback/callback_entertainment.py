@@ -37,6 +37,30 @@ async def someone_citations(callback: CallbackQuery, state: FSMContext):
     await callback.message.answer('Напиши юз человека, чьи цитаты хочешь посмотреть ')
     await state.set_state(Citation.waiting_for_citation)
 
+@router.callback_query(F.data == "view_event")
+async def someone_citations(callback: CallbackQuery, db: UserDatabase):
+    await callback.answer()
+    builder = InlineKeyboardBuilder()
+    data = await db.get_all_event()
+    if data:
+        for event in data:
+            text = event[2]
+            streak = event[3]
+            builder.add(InlineKeyboardButton(
+                text=text,
+                streak=streak
+            ))
+        builder.adjust(1)
+        try:
+            await callback.message.edit_text("Выберите событие для продления серии:", reply_markup=builder.as_markup())
+        except Exception:
+            await callback.message.answer("Выберите событие для продления серии:", reply_markup=builder.as_markup())
+    else:
+        try:
+            await callback.message.edit_text("У вас пока нет созданных событий.")
+        except Exception:
+            await callback.message.answer("У вас пока нет созданных событий.")
+
 @router.callback_query(F.data == "create_event")
 async def create_event(callback: CallbackQuery):
     await callback.answer()
@@ -86,12 +110,13 @@ async def continue_event(callback: CallbackQuery,  db: UserDatabase):
     data = await db.get_all_event()
     if data:
         for event in data:
-            text = event[2]
-            ev_id = event[0]
-            builder.add(InlineKeyboardButton(
-                text=text,
-                callback_data=ContinueEventCallback(event_id=ev_id).pack()
-            ))
+            if event[3]=='manual':
+                text = event[2]
+                ev_id = event[0]
+                builder.add(InlineKeyboardButton(
+                    text=text,
+                    callback_data=ContinueEventCallback(event_id=ev_id).pack()
+                ))
         builder.adjust(1)
         try:
             await callback.message.edit_text("Выберите событие для продления серии:", reply_markup=builder.as_markup())

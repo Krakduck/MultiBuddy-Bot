@@ -178,8 +178,6 @@ class UserDatabase:
             logger.info(f"ошибка:{e}")
             return False
 
-
-
     async def add_transaction(self,chat_id, buyer_id, amount, description, debtor_id):
         try:
             async with aiosqlite.connect(self.db_path) as connection:
@@ -219,8 +217,6 @@ class UserDatabase:
         except Exception as e:
             logger.info(f"ошибка:{e}")
             return False
-
-
 
     async def save_citation(self,telegram_id,text):
         try:
@@ -272,8 +268,6 @@ class UserDatabase:
         except Exception as e:
             logger.info(f"Ошибка при получении статистики: {e}")
             return []
-
-
 
     async def add_event(self,streak,text,counter_type):
         try:
