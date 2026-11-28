@@ -80,6 +80,7 @@ async def echo_message(message: Message, db: UserDatabase):
         text = message.text.split()
         words = [i for i in text if '@' in i]
         for word in words:
+            logging.info(word)
             #tg_id = None
             #if message.entities:
             #    for entity in message.entities:
