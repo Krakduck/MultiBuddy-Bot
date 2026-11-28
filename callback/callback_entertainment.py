@@ -27,7 +27,7 @@ async def process_all_citations(callback: CallbackQuery, db: UserDatabase):
         tg_id, citation = cit
         user_info=await db.get_user(tg_id)
         username = user_info['username']
-        mes+=f'{username} сказал/а:"{citation}"\n'
+        mes+=f'{username} сказал:\n"{citation}"\n\n'
     if mes:
         await callback.message.answer(mes)
 
@@ -45,7 +45,7 @@ async def someone_citations(callback: CallbackQuery, db: UserDatabase):
         msg=''
         for event in data:
             text = event[2]
-            streak = event[3]
+            streak = event[1]
             msg+=f'\"{text}\" - {streak} дней\n'
         try:
             await callback.message.edit_text(msg)
