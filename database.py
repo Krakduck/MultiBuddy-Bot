@@ -91,26 +91,19 @@ class UserDatabase:
             return None
 
     async def get_user_by_username(self, username):
+        logging.info(username)
         try:
             async with aiosqlite.connect(self.db_path) as connection:
                 async with connection.cursor() as cursor:
                     await cursor.execute(
-                        'SELECT * FROM users WHERE username = ?',
+                        'SELECT telegram_id FROM users WHERE username = ?',
                         (username,)
                     )
                     result =await cursor.fetchone()
 
             if result:
                 logger.info(f"RESULT ИЗ БАЗЫ: {result}")
-                # В result порядок такой же как в CREATE TABLE:
-                # (telegram_id, is_admin, username, password)
-                return result[0] # число
-                #return {
-                #    'telegram_id': result[0],
-                #    'is_admin': result[1],
-                #    'username': result[2],
-                #    'auto_answer': result[3]  # на выходе словарь будет
-                #}
+                return result
             return None
         except Exception as e:
             logger.info(f"Ошибка поиска: {e}")
