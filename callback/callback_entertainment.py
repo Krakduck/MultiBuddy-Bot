@@ -42,7 +42,7 @@ async def someone_citations(callback: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data == "del_citations")
 async def process_all_citations(callback: CallbackQuery, db: UserDatabase):
     await callback.answer()
-    if callback.message.id==admin_id:
+    if callback.message.from_user.id==admin_id:
         if await db.delete_citation():
             await callback.message.answer("Все цитаты удалены")
         else:
