@@ -8,7 +8,7 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from database import UserDatabase
-from commands import general, expenses, entertainment
+from commands import general,entertainment
 from callback import callback_general
 from callback import callback_entertainment
 from State import state
@@ -28,7 +28,6 @@ async def main():
     # 2. Подключаем обработчики
     dp.include_router(router)
     dp.include_router(general.router)
-    dp.include_router(expenses.router)
     dp.include_router(entertainment.router)
 
     dp.include_router(callback_general.router)

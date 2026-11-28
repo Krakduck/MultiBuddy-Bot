@@ -12,9 +12,6 @@ class UpdateName(StatesGroup): # класс создается как конте
 class Delete(StatesGroup):
     waiting_for_delete = State()
 
-class Spent(StatesGroup):
-    waiting_for_spent = State()
-
 class Answer (StatesGroup):
     waiting_for_answer = State()
 

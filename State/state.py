@@ -1,9 +1,10 @@
-from State.group import Citation, CreateEvent, Delete, Answer, Spent
+from State.group import Citation, CreateEvent, Delete, Answer
 from aiogram import Router,Bot
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from database import UserDatabase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+import logging
 
 router = Router()
 
@@ -21,45 +22,6 @@ async def delete_user(message: Message, state: FSMContext, db: UserDatabase):
         await state.clear()
     else:
         await message.answer("Напишите да/нет")
-
-@router.message(Spent.waiting_for_spent)
-async def process_spent(message: Message, state: FSMContext, db: UserDatabase):
-    data = message.text.strip().split()
-    if len(data) == 3:
-        amount_str,description,target=data
-        buyer_id= message.from_user.id
-        # 1. Проверяем сумму
-        try:
-            amount = float(amount_str)
-        except ValueError:
-            await message.answer("❌ Сумма должна быть числом!")
-            return
-        # 2. Определяем должника
-        if target.lower() == "все":
-            debtor_id = None
-        else:
-            # Ищем ID пользователя среди упоминаний в сообщении
-            #debtor_id = None
-            #if message.entities:
-            #    for entity in message.entities:
-            #        if entity.type == "text_mention":  # Если у пользователя нет @username, но его имя кликабельно
-            #            debtor_id = entity.user.id
-            #        elif entity.type == "mention":  # Если это обычный @username
-            #            # Для обычного mention нам придется спросить нашу БД,
-            #            # успел ли этот @username хоть раз отметиться в боте
-            #            debtor_id = await db.get_user_by_username(target)
-            debtor_id=await db.get_user_by_username(target.lower())
-
-        # 3. Записываем в базу
-        if target.lower() != "все" and debtor_id is None:
-             await message.answer("❌ Я не знаю этого пользователя. Пусть он сначала напишет мне в ЛС /start")
-             return
-
-        await db.add_transaction(message.chat.id, buyer_id, amount, description, debtor_id)
-        await message.answer(f"✅ Трата успешно записана!")
-        await state.clear()
-    else:
-        await message.answer("❌ Неверный формат. Нужно: `Сумма Описание Кому`")
 
 @router.message(Answer.waiting_for_answer)
 async def process_answer(message: Message, db: UserDatabase, state: FSMContext):
@@ -83,6 +45,7 @@ async def process_someone_citations(message: Message, db: UserDatabase, state: F
 
 @router.message(CreateEvent.waiting_for_event)
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext, scheduler: AsyncIOScheduler):
+    logging.info("состояние CreateEvent.waiting_for_event ждет сообщения")
     current_chat_id = message.chat.id
     # Добавляем задачу (Job)
     data = await state.get_data()

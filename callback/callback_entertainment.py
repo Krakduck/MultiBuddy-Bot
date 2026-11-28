@@ -8,6 +8,8 @@ from State.group import Citation, CreateEvent, Answer
 from aiogram.filters.callback_data import CallbackData
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
+import logging
+
 router = Router()
 
 class DeleteEventCallback(CallbackData, prefix="del_evt"):
@@ -109,7 +111,8 @@ async def auto_counter(callback: CallbackQuery, state: FSMContext):
         await callback.message.edit_text('Напиши название события')
     except Exception:
         await callback.message.answer('Напиши название события')
-    await state.set_state(CreateEvent.waiting_for_event)
+    if await state.set_state(CreateEvent.waiting_for_event):
+        logging.info("состояние CreateEvent.waiting_for_event активировано в колбэк")
 
 @router.callback_query(F.data == "manual_counter")
 async def manual_counter(callback: CallbackQuery, state: FSMContext):
@@ -119,7 +122,8 @@ async def manual_counter(callback: CallbackQuery, state: FSMContext):
         await callback.message.edit_text('Напиши название события')
     except Exception:
         await callback.message.answer('Напиши название события')
-    await state.set_state(CreateEvent.waiting_for_event)
+    if await state.set_state(CreateEvent.waiting_for_event):
+        logging.info("состояние CreateEvent.waiting_for_event активировано в колбэк")
 
 @router.callback_query(F.data == "auto_answer")
 async def set_auto_answer(callback: CallbackQuery, state: FSMContext):
