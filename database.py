@@ -1,8 +1,7 @@
 import aiosqlite
 import logging
 # ========== НАСТРОЙКА ЛОГИРОВАНИЯ ==========
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s')
-logger = logging.getLogger(__name__)
+logging.basicConfig( level=logging.INFO, format="%(asctime)s - %(levelname)s - %(name)s - %(message)s")
 
 class UserDatabase:
     def __init__(self):
@@ -19,14 +18,14 @@ class UserDatabase:
             await self.connection.__aenter__()
             # Чтобы строки из expenses возвращались как словари (как у тебя и было)
             self.connection.row_factory = aiosqlite.Row
-            logger.info("Успешное подключение к базе данных!")
+            logging.info("Успешное подключение к базе данных!")
 
     async def close(self):
         """Закрывает соединение при выключении бота"""
         if self.connection:
             await self.connection.__aexit__(None, None, None)
             self.connection = None
-            logger.info("Соединение с базой данных закрыто.")
+            logging.info("Соединение с базой данных закрыто.")
 
     async def create_table(self):
         async with aiosqlite.connect(self.db_path) as connection:
@@ -64,7 +63,7 @@ class UserDatabase:
                      await connection.commit()
             return True
         except Exception as e:
-            logger.info(f"Ошибка добавления: {e}")
+            logging.info(f"Ошибка добавления: {e}")
             return False
 
     async def get_user(self, telegram_id):
@@ -78,7 +77,7 @@ class UserDatabase:
                     result =await cursor.fetchone()
 
             if result:
-                logger.info(f"RESULT ИЗ БАЗЫ: {result}")
+                logging.info(f"RESULT ИЗ БАЗЫ: {result}")
                 return {
                     'telegram_id': result[0],
                     'is_admin': result[1],
@@ -87,7 +86,7 @@ class UserDatabase:
                 }
             return None
         except Exception as e:
-            logger.info(f"Ошибка поиска: {e}")
+            logging.info(f"Ошибка поиска: {e}")
             return None
 
     async def get_user_by_username(self, username):
@@ -102,11 +101,11 @@ class UserDatabase:
                     result =await cursor.fetchone()
 
             if result:
-                logger.info(f"RESULT ИЗ БАЗЫ: {result}")
-                return result
+                logging.info(f"RESULT ИЗ БАЗЫ: {result}")
+                return result[0]
             return None
         except Exception as e:
-            logger.info(f"Ошибка поиска: {e}")
+            logging.info(f"Ошибка поиска: {e}")
             return None
 
     async def get_all_users_id(self):
@@ -118,7 +117,7 @@ class UserDatabase:
 
             return [row[0] for row in data]
         except Exception as e:
-            logger.info(f"Ошибка при получении статистики: {e}")
+            logging.info(f"Ошибка при получении статистики: {e}")
             return []
 
     async def update_user_param(self, telegram_id, column_name, new_value):
@@ -131,7 +130,7 @@ class UserDatabase:
 
             return True
         except Exception as e:
-            logger.info(f"Ошибка при обновлении {column_name}: {e}")
+            logging.info(f"Ошибка при обновлении {column_name}: {e}")
             return False
 
     async def delete_user(self, telegram_id):
@@ -144,7 +143,7 @@ class UserDatabase:
 
             return True
         except Exception as e:
-            logger.info(f"ошибка {telegram_id}: {e}")
+            logging.info(f"ошибка {telegram_id}: {e}")
             return False
 
     async def delete_all_users(self):
@@ -157,7 +156,7 @@ class UserDatabase:
 
             return True
         except Exception as e:
-            logger.info(f"ошибка:{e}")
+            logging.info(f"ошибка:{e}")
             return False
 
     async def save_citation(self,telegram_id,text):
@@ -171,7 +170,7 @@ class UserDatabase:
                     await connection.commit()
             return True
         except Exception as e:
-            logger.info(f"{e}")
+            logging.info(f"{e}")
             return False
 
     async def get_citation(self, telegram_id):
@@ -186,7 +185,7 @@ class UserDatabase:
                     rows = await cursor.fetchall()
 
             if rows:
-                logger.info(f"RESULT ИЗ БАЗЫ: {rows}")
+                logging.info(f"RESULT ИЗ БАЗЫ: {rows}")
 
                 # rows — это список кортежей вида [("Цитата 1",), ("Цитата 2",)].
                 # Делаем из него красивый плоский список строк:
@@ -196,7 +195,7 @@ class UserDatabase:
 
             return None
         except Exception as e:
-            logger.error(f"Ошибка поиска: {e}")  # Для ошибок лучше использовать logger.error
+            logging.error(f"Ошибка поиска: {e}")  # Для ошибок лучше использовать logging.error
             return None
 
     async def delete_citation(self):
@@ -209,7 +208,7 @@ class UserDatabase:
 
             return True
         except Exception as e:
-            logger.info(f"ошибка: {e}")
+            logging.info(f"ошибка: {e}")
             return False
 
     async def get_all_citation(self):
@@ -221,7 +220,7 @@ class UserDatabase:
 
             return data
         except Exception as e:
-            logger.info(f"Ошибка при получении статистики: {e}")
+            logging.info(f"Ошибка при получении статистики: {e}")
             return []
 
     async def add_event(self,streak,text,counter_type):
@@ -237,7 +236,7 @@ class UserDatabase:
                      generated_id = cursor.lastrowid
                      return generated_id
         except Exception as e:
-            logger.info(f"Ошибка добавления: {e}")
+            logging.info(f"Ошибка добавления: {e}")
             return False
 
     async def get_all_event(self):
@@ -249,7 +248,7 @@ class UserDatabase:
 
             return data
         except Exception as e:
-            logger.info(f"Ошибка при получении статистики: {e}")
+            logging.info(f"Ошибка при получении статистики: {e}")
             return []
 
     async def delete_event(self, id):
@@ -262,7 +261,7 @@ class UserDatabase:
 
             return True
         except Exception as e:
-            logger.info(f"ошибка {id}: {e}")
+            logging.info(f"ошибка {id}: {e}")
             return False
 
     async def event_continue_streak(self, event_id, value_to_add = 1):
@@ -277,5 +276,5 @@ class UserDatabase:
                     await connection.commit()
             return True
         except Exception as e:
-            logger.info(f"{event_id}: {e}")
+            logging.info(f"{event_id}: {e}")
             return False

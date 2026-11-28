@@ -34,14 +34,7 @@ async def main():
     dp.include_router(callback_general.router)
     dp.include_router(callback_entertainment.router)
 
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
-        handlers=[
-            logging.StreamHandler()
-        ],
-        force=True
-    )
+    logging.basicConfig( level=logging.INFO, format="%(asctime)s - %(levelname)s - %(name)s - %(message)s")
 
     # 3. А вот так мы запускаем создание таблицы при старте!
     print("Создаем таблицы в базе данных...")
