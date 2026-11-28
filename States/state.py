@@ -44,7 +44,8 @@ async def process_someone_citations(message: Message, db: UserDatabase, state: F
 
 @router.message(CreateEvent.waiting_for_event)
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext, scheduler: AsyncIOScheduler):
-    logging.info("состояние CreateEvent.waiting_for_event ждет сообщения")
+    logging.info("PROCESS_CREATE_EVENT ВЫЗВАН")
+    logging.info(f"Получено сообщение: {message.text}")
     current_chat_id = message.chat.id
     # Добавляем задачу (Job)
     data = await state.get_data()
