@@ -4,7 +4,7 @@ from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from database import UserDatabase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-import logging
+
 
 router = Router()
 
@@ -45,7 +45,7 @@ async def process_someone_citations(message: Message, db: UserDatabase, state: F
 
 @router.message(CreateEvent.waiting_for_event)
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext, scheduler: AsyncIOScheduler):
-    logging.info("состояние CreateEvent.waiting_for_event ждет сообщения")
+    print("состояние CreateEvent.waiting_for_event ждет сообщения")
     current_chat_id = message.chat.id
     # Добавляем задачу (Job)
     data = await state.get_data()
