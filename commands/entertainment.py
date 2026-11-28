@@ -90,7 +90,7 @@ async def echo_message(message: Message, db: UserDatabase):
             #            # Для обычного mention нам придется спросить нашу БД,
             #            # успел ли этот @username хоть раз отметиться в боте
             #            tg_id = await db.get_user_by_username(word)
-            tg_id =await db.get_user_by_username(word.lower())
+            tg_id =await db.get_user_by_username(word)
             logging.info(f"tg_id {tg_id}")
             data=await db.get_user(tg_id)
             logging.info(f"ответ пользователя {data}")
