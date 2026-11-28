@@ -90,7 +90,6 @@ class UserDatabase:
             return None
 
     async def get_user_by_username(self, username):
-        logging.info(username)
         try:
             async with aiosqlite.connect(self.db_path) as connection:
                 async with connection.cursor() as cursor:
@@ -99,10 +98,13 @@ class UserDatabase:
                         (username,)
                     )
                     result =await cursor.fetchone()
+                    logging.info(f"USERNAME: {username!r}")
+                    logging.info(f"SQL RESULT: {result!r}")
 
             if result:
-                logging.info(f"RESULT ИЗ БАЗЫ: {result}")
+                logging.info(f"RESULT ИЗ БАЗЫ: {result[0]}")
                 return result[0]
+            logging.info("Пользователь не найден")
             return None
         except Exception as e:
             logging.info(f"Ошибка поиска: {e}")
