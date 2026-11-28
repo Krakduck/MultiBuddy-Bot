@@ -40,21 +40,17 @@ async def someone_citations(callback: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data == "view_event")
 async def someone_citations(callback: CallbackQuery, db: UserDatabase):
     await callback.answer()
-    builder = InlineKeyboardBuilder()
     data = await db.get_all_event()
     if data:
+        msg=''
         for event in data:
             text = event[2]
             streak = event[3]
-            builder.add(InlineKeyboardButton(
-                text=text,
-                streak=streak
-            ))
-        builder.adjust(1)
+            msg+=f'\"{text}\" - {streak} дней\n'
         try:
-            await callback.message.edit_text("Выберите событие для продления серии:", reply_markup=builder.as_markup())
+            await callback.message.edit_text(msg)
         except Exception:
-            await callback.message.answer("Выберите событие для продления серии:", reply_markup=builder.as_markup())
+            await callback.message.answer(msg)
     else:
         try:
             await callback.message.edit_text("У вас пока нет созданных событий.")
