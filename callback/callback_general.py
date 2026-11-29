@@ -13,7 +13,8 @@ def format_user_profile(user_data: dict) -> str:
         f"👤 **Профиль пользователя**\n\n"
         f"ID: `{user_data['telegram_id']}`\n"
         f"Имя: {user_data['username']}\n"
-        f"Статус: {'Администратор' if user_data['is_admin'] else 'Пользователь'}"
+        f"Статус: {'Администратор' if user_data['is_admin'] else 'Пользователь'}\n"
+        f"Счет: {user_data['credits']}\n"
     )
 
 @router.callback_query(F.data == "delete_admin")

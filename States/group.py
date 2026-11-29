@@ -5,10 +5,6 @@ class UpdateName(StatesGroup): # класс создается как конте
                           # «У Романа сейчас включен маркер Registration.waiting_for_data?». Если да, то сообщение отправляется в функцию регистрации, а не в игру или главное меню.
                          #Грубо говоря, aiogram внутри себя превращает это в обычную строку, например: "Registration:waiting_for_data".Там лежит объект-указатель, имя которого строго привязано к твоему классу.
 
-#waiting_for_event = States()      # Шаг 1: Ждем текст/название
-#waiting_for_description = States() # Шаг 2: Ждем описание (если нужно)
-#waiting_for_date = States()        # Шаг 3: Ждем дату (если нужно)
-
 class Delete(StatesGroup):
     waiting_for_delete = State()
 
@@ -20,3 +16,6 @@ class Citation (StatesGroup):
 
 class CreateEvent (StatesGroup):
     waiting_for_event = State()
+
+class BetDiceWar (StatesGroup):
+    waiting_for_bet_dice_war = State()

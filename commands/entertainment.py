@@ -6,6 +6,7 @@ import html
 from database import UserDatabase
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
+
 router = Router()
 
 @router.message(Command("all"))
@@ -33,6 +34,16 @@ async def save_reply_message(message: Message, db: UserDatabase):
         await message.answer("Сообщение успешно сохранено!")
     else:
         await message.answer("Произошла ошибка сохранения!")
+
+@router.message(Command("game"))
+async def save_reply_message(message: Message):
+    builder = InlineKeyboardBuilder()
+    builder.add(InlineKeyboardButton(
+        text="\"Битва за число\" (кости)",
+        callback_data="dice_war"
+    ))
+    builder.adjust(1)
+    await message.answer("Выбери игру по душе. Правила расскажу позже", reply_markup=builder)
 
 @router.message(Command("citations"))
 async def citations(message: Message):
@@ -81,15 +92,6 @@ async def echo_message(message: Message, db: UserDatabase):
         words = [i for i in text if '@' in i]
         for word in words:
             logging.info(word)
-            #tg_id = None
-            #if message.entities:
-            #    for entity in message.entities:
-            #        if entity.type == "text_mention":  # Если у пользователя нет @username, но его имя кликабельно
-            #            tg_id = entity.user.id
-            #        elif entity.type == "mention":  # Если это обычный @username
-            #            # Для обычного mention нам придется спросить нашу БД,
-            #            # успел ли этот @username хоть раз отметиться в боте
-            #            tg_id = await db.get_user_by_username(word)
             tg_id =await db.get_user_by_username(word)
             logging.info(f"tg_id {tg_id}")
             data=await db.get_user(tg_id)
@@ -99,4 +101,4 @@ async def echo_message(message: Message, db: UserDatabase):
                 if mes is None:
                     continue
                 else:
-                    await message.answer(f'{word} сказал/а: "{mes}"')
+                    await message.answer(f'{word} тебе ответил: "{mes}"')

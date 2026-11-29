@@ -1,15 +1,43 @@
-from States.group import Citation, CreateEvent, Delete, Answer
+from States.group import Citation, CreateEvent, Delete, Answer, BetDiceWar
 from aiogram import Router,Bot
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from database import UserDatabase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 import logging
+import time
+import random
 router = Router()
 
 async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int):
     if await db.event_continue_streak(event_id):
         await bot.send_message(chat_id=chat_id, text="⏰ Серия продлена!")
+
+async def dice_war(bet,choice,message: Message,bot_choice):
+    if choice.isdigit() and bet>=0:
+        msg = await message.answer_dice(emoji="🎲")
+        time.sleep(1000)
+        value = msg.dice.value
+        if value == int(choice):
+            message.answer('Ты выиграл...')
+            #начисляем кредиты игроку
+            return 1
+        else:
+            message.answer('Мой ход')
+            msg = await message.answer_dice(emoji="🎲")
+            time.sleep(1000)
+            value = msg.dice.value
+            if value == bot_choice:
+                message.answer('Я выиграл! ЛООХ!')
+                # забираем кредиты у игрока
+                return 2
+            else:
+                message.answer('Играем дальше!')
+                return 3
+
+    return 0
+
+
 
 @router.message(Delete.waiting_for_delete)
 async def delete_user(message: Message, state: FSMContext, db: UserDatabase):
@@ -22,11 +50,14 @@ async def delete_user(message: Message, state: FSMContext, db: UserDatabase):
     else:
         await message.answer("Напишите да/нет")
 
+    await state.clear()
+
 @router.message(Answer.waiting_for_answer)
 async def process_answer(message: Message, db: UserDatabase, state: FSMContext):
     text =message.text.strip().lower()
     if await db.update_user_param(message.from_user.id,'auto_answer',text):
         await message.answer('Фраза успешно изменена!')
+
     await state.clear()
 
 @router.message(Citation.waiting_for_citation)
@@ -41,6 +72,8 @@ async def process_someone_citations(message: Message, db: UserDatabase, state: F
         await state.clear()
     else:
         await message.answer("Отправь ТОЛЬКО юз человека ")
+
+    await state.clear()
 
 @router.message(CreateEvent.waiting_for_event)
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext, scheduler: AsyncIOScheduler):
@@ -72,3 +105,36 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
         await message.answer('Ошибка добавления!')
 
     await state.clear()
+
+@router.message(BetDiceWar.waiting_for_bet_dice_war)
+async def process_create_event(message: Message, db: UserDatabase, state: FSMContext):
+    logging.info("wait bet")
+    bet=0
+    choice=''
+    if message.text.strip().isdigit():
+        bet,choice = message.text.strip().split()
+        bet=int(bet)
+
+    bot_choice = random.randint(1,6)
+    message.answer(f'Я выбрал {bot_choice}')
+
+    while True:
+        res = await dice_war(bet,choice,message,bot_choice)
+        if res ==0:
+            message.answer('Неверные входные данные')
+        elif res ==3:
+            continue
+
+    #number=''
+    #if message.text:
+    #    if message.text in '123456':
+    #        number = message.text
+    #        await message.answer('я сделаю ставку пожалуй нааа...\n'
+    #                             f'число {random.randint(1, 6)}')
+    #    elif 'стоп' in message.text:
+    #        await message.answer('Игра остановлена. Запустите заново через команду')
+    #        state.clear()
+    #elif message.dice and message.dice.emoji=='🎲':
+    #    if message.dice.value == number:
+    #        await message.answer('Ты выиграл! Вот твои заслуженные ')
+

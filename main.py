@@ -9,8 +9,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from database import UserDatabase
 from commands import general,entertainment
-from callback import callback_general
-from callback import callback_entertainment
+from callback import callback_general, callback_entertainment, callback_event
 from States import state
 from config import bot_token
 import logging
@@ -33,6 +32,7 @@ async def main():
     dp.include_router(entertainment.router)
     dp.include_router(callback_general.router)
     dp.include_router(callback_entertainment.router)
+    dp.include_router(callback_event.router)
 
     logging.basicConfig( level=logging.INFO, format="%(asctime)s - %(levelname)s - %(name)s - %(message)s")
 

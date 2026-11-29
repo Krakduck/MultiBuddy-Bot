@@ -35,7 +35,8 @@ class UserDatabase:
                                         telegram_id INTEGER PRIMARY KEY,
                                         is_admin BOOLEAN NOT NULL,
                                         username TEXT NOT NULL,
-                                        auto_answer TEXT 
+                                        auto_answer TEXT,
+                                        credits INTEGER NOT NULL,
                                     )
                                 ''')
                 await cursor.execute('''
@@ -52,13 +53,13 @@ class UserDatabase:
                                     ) ''')
                 await connection.commit()
 
-    async def add_user(self, telegram_id, is_admin, username,auto_answer ):
+    async def add_user(self, telegram_id, is_admin, username,auto_answer,credits ):
         try:
             async with aiosqlite.connect(self.db_path) as connection:
                 async with connection.cursor() as cursor:
                      await cursor.execute(
-                         'INSERT INTO users (telegram_id, is_admin, username,auto_answer) VALUES (?, ?, ?,?)',
-                         (telegram_id, is_admin, username,auto_answer,)
+                         'INSERT INTO users (telegram_id, is_admin, username,auto_answer) VALUES (?, ?, ?,?,?)',
+                         (telegram_id, is_admin, username,auto_answer,credits)
                      )
                      await connection.commit()
             return True
@@ -82,7 +83,8 @@ class UserDatabase:
                     'telegram_id': result[0],
                     'is_admin': result[1],
                     'username': result[2],
-                    'auto_answer':result[3]#на выходе словарь будет
+                    'auto_answer':result[3],#на выходе словарь будет
+                    'credits':result[4]
                 }
             return None
         except Exception as e:

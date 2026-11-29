@@ -18,7 +18,7 @@ async def start_reg(message: Message, db: UserDatabase):
         is_admin = False
         if user_id == 1422346075:
             is_admin = True
-        await db.add_user(user_id, is_admin, name, None)
+        await db.add_user(user_id, is_admin, name, None, 1000)
         await message.answer('Пожалуйста, измените имя в настройках профиля, чтобы участники беседы понимали кто Вы')
     await help_user(message)
 
