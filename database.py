@@ -58,7 +58,7 @@ class UserDatabase:
             async with aiosqlite.connect(self.db_path) as connection:
                 async with connection.cursor() as cursor:
                      await cursor.execute(
-                         'INSERT INTO users (telegram_id, is_admin, username,auto_answer) VALUES (?, ?, ?,?,?)',
+                         'INSERT INTO users (telegram_id, is_admin, username,auto_answer, credits) VALUES (?, ?, ?,?,?)',
                          (telegram_id, is_admin, username,auto_answer,credits)
                      )
                      await connection.commit()
