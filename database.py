@@ -36,7 +36,7 @@ class UserDatabase:
                                         is_admin BOOLEAN NOT NULL,
                                         username TEXT NOT NULL,
                                         auto_answer TEXT,
-                                        credits INTEGER NOT NULL,
+                                        credits INTEGER NOT NULL
                                     )
                                 ''')
                 await cursor.execute('''
