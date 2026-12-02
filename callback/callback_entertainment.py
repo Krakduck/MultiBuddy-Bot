@@ -3,20 +3,18 @@ from aiogram.filters import Command
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
-import random
 from database import UserDatabase
 from States.group import Citation, BetDiceWar
 from aiogram.filters.callback_data import CallbackData
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
+import logging
 
 router = Router()
 
-class Bets:
-    bet = 0
-
 @router.callback_query(F.data == "dice_war")
 async def process_all_citations(callback: CallbackQuery, state: FSMContext):
+    logging.info('сработал callback dice_war')
     await callback.answer()
     await callback.message.answer("Сначала выбери ставку. Я сделаю такую же. Напиши просто число")
     await state.set_state(BetDiceWar.waiting_for_bet_dice_war)

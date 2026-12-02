@@ -37,6 +37,7 @@ async def save_reply_message(message: Message, db: UserDatabase):
 
 @router.message(Command("game"))
 async def save_reply_message(message: Message):
+    logging.info('введена команда games')
     builder = InlineKeyboardBuilder()
     builder.add(InlineKeyboardButton(
         text="\"Битва за число\" (кости)",

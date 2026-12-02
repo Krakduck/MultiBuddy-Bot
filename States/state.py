@@ -14,6 +14,7 @@ async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int
         await bot.send_message(chat_id=chat_id, text="⏰ Серия продлена!")
 
 async def dice_war(bet,choice,message: Message,bot_choice):
+    logging.info('обработчик ходов dice_war запущен')
     if choice.isdigit() and bet>=0:
         msg = await message.answer_dice(emoji="🎲")
         time.sleep(1000)
@@ -34,10 +35,7 @@ async def dice_war(bet,choice,message: Message,bot_choice):
             else:
                 message.answer('Играем дальше!')
                 return 3
-
     return 0
-
-
 
 @router.message(Delete.waiting_for_delete)
 async def delete_user(message: Message, state: FSMContext, db: UserDatabase):
@@ -108,7 +106,7 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
 
 @router.message(BetDiceWar.waiting_for_bet_dice_war)
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext):
-    logging.info("wait bet")
+    logging.info("активировано состояние BetDiceWar.waiting_for_bet_dice_war")
     bet=0
     choice=''
     if message.text.strip().isdigit():
@@ -137,4 +135,3 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
     #elif message.dice and message.dice.emoji=='🎲':
     #    if message.dice.value == number:
     #        await message.answer('Ты выиграл! Вот твои заслуженные ')
-
