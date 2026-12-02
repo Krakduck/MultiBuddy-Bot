@@ -44,7 +44,7 @@ async def save_reply_message(message: Message):
         callback_data="dice_war"
     ))
     builder.adjust(1)
-    await message.answer("Выбери игру по душе. Правила расскажу позже", reply_markup=builder)
+    await message.answer("Выбери игру по душе. Правила расскажу позже", reply_markup=builder.as_markup())
 
 @router.message(Command("citations"))
 async def citations(message: Message):
