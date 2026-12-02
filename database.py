@@ -1,17 +1,17 @@
 import aiosqlite
 import logging
-# ========== НАСТРОЙКА ЛОГИРОВАНИЯ ==========
+import os
 logging.basicConfig( level=logging.INFO, format="%(asctime)s - %(levelname)s - %(name)s - %(message)s")
 
 class UserDatabase:
     def __init__(self):
         # Определяем путь к БД
-        self.db_path = '/data/bot_users.db'  #хостинг
+        self.db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bot_users.db') #bothost
+        #self.db_path = '/data/bot_users.db'  # amvera
         #self.db_path = 'bot_users.db'       #пк
         self.connection = None  # Здесь будем хранить наше единое соединение
 
     async def connect(self):
-        """Открывает ОДНО постоянное соединение"""
         if self.connection is None:
             self.connection = aiosqlite.connect(self.db_path)
             # Активируем соединение
@@ -21,7 +21,6 @@ class UserDatabase:
             logging.info("Успешное подключение к базе данных!")
 
     async def close(self):
-        """Закрывает соединение при выключении бота"""
         if self.connection:
             await self.connection.__aexit__(None, None, None)
             self.connection = None
