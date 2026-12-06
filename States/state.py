@@ -39,7 +39,7 @@ async def dice_war(bet,choice,message: Message,bot_choice, db: UserDatabase):
     else:
         await message.answer('Мой ход')
         msg = await message.answer_dice(emoji="🎲")
-        time.sleep(5)
+        time.sleep(4)
         value = msg.dice.value
         if value == bot_choice:
             logging.info('Игрок проиграл')
@@ -68,7 +68,7 @@ async def delete_user(message: Message, state: FSMContext, db: UserDatabase):
     else:
         await message.answer("Напишите да/нет")
 
-    await state.clear(Delete.waiting_for_delete)
+    await state.clear()
 
 @router.message(Answer.waiting_for_answer)
 async def process_answer(message: Message, db: UserDatabase, state: FSMContext):
@@ -76,7 +76,7 @@ async def process_answer(message: Message, db: UserDatabase, state: FSMContext):
     if await db.update_user_param(message.from_user.id,'auto_answer',text):
         await message.answer('Фраза успешно изменена!')
 
-    await state.clear(Answer.waiting_for_answer)
+    await state.clear()
 
 @router.message(Citation.waiting_for_citation)
 async def process_someone_citations(message: Message, db: UserDatabase, state: FSMContext):
@@ -91,7 +91,7 @@ async def process_someone_citations(message: Message, db: UserDatabase, state: F
     else:
         await message.answer("Отправь ТОЛЬКО юз человека ")
 
-    await state.clear(Citation.waiting_for_citation)
+    await state.clear()
 
 @router.message(CreateEvent.waiting_for_event)
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext, scheduler: AsyncIOScheduler):
@@ -122,7 +122,7 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
     else:
         await message.answer('Ошибка добавления!')
 
-    await state.clear(CreateEvent.waiting_for_event)
+    await state.clear()
 
 @router.message(BetDiceWar.waiting_for_bet_dice_war)
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext):
@@ -154,7 +154,7 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
                         break
                     elif res == 0:
                         logging.info('while true завершен с ошибкой')
-                        state.clear(Delete.waiting_for_bet_dice_war)
+                        state.clear()
                         break
             else:
                 await message.answer('Ну логически подумай, у кубика 6 сторон, значит ты должен загадать число от 1 до 6. А ставка должна быть больше 0')
