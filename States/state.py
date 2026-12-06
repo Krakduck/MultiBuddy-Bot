@@ -25,7 +25,7 @@ async def dice_war(bet,choice,message: Message,bot_choice):
     else:
         message.answer('Мой ход')
         msg = await message.answer_dice(emoji="🎲")
-        time.sleep(1000)
+        time.sleep(5)
         value = msg.dice.value
         if value == bot_choice:
             message.answer('Я выиграл! ЛООХ!')
