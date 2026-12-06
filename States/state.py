@@ -17,13 +17,18 @@ async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int
 
 async def dice_war(bet,choice,message: Message,bot_choice, db: UserDatabase):
     logging.info('обработчик ходов dice_war запущен')
+    info = await db.get_user(message.from_user.id)
+    if info is None:
+        logging.info('ошибка получения данных пользователя')
+        await message.answer('Хмм... какая-то проблема. У меня нет о тебе никаких данных. Так мы играть не сможем')
+        return 0
     msg = await message.answer_dice(emoji="🎲")
     time.sleep(4)
     value = msg.dice.value
+
     if value == choice:
         logging.info('Игрок выиграл')
         await message.answer('Ты выиграл...')
-        info  = await db.get_user(message.from_user.id)
         if await db.update_user_param(message.from_user.id,'credits',info['credits']+bet):
             logging.info('выигрыш начислен')
             await message.answer(f'*совершен перевод в размере {bet}*')
@@ -39,7 +44,12 @@ async def dice_war(bet,choice,message: Message,bot_choice, db: UserDatabase):
         if value == bot_choice:
             logging.info('Игрок проиграл')
             await message.answer('Я выиграл! ЛООХ!')
-            # забираем кредиты у игрока
+            if await db.update_user_param(message.from_user.id, 'credits', info['credits'] - bet):
+                logging.info('деньги проиграны')
+                await message.answer(f'ты мне должен {bet} кредитов')
+            else:
+                logging.info('ошибка начисления кредитов')
+                await message.answer('*ошибка перевода*')
             return 2
         else:
             logging.info('игра продолжается')
@@ -141,6 +151,10 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
                         ))
                         builder.adjust(1)
                         await message.answer("Хочешь продолжить? Если да - делай выбор, ставку!", reply_markup=builder.as_markup())
+                        break
+                    elif res == 0:
+                        logging.info('while true завершен с ошибкой')
+                        state.clear(Delete.waiting_for_bet_dice_war)
                         break
             else:
                 await message.answer('Ну логически подумай, у кубика 6 сторон, значит ты должен загадать число от 1 до 6. А ставка должна быть больше 0')
