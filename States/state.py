@@ -15,15 +15,21 @@ async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int
     if await db.event_continue_streak(event_id):
         await bot.send_message(chat_id=chat_id, text="⏰ Серия продлена!")
 
-async def dice_war(bet,choice,message: Message,bot_choice):
+async def dice_war(bet,choice,message: Message,bot_choice, db: UserDatabase):
     logging.info('обработчик ходов dice_war запущен')
     msg = await message.answer_dice(emoji="🎲")
-    time.sleep(5)
+    time.sleep(4)
     value = msg.dice.value
     if value == choice:
         logging.info('Игрок выиграл')
         await message.answer('Ты выиграл...')
-        #начисляем кредиты игроку
+        info  = await db.get_user(message.from_user.id)
+        if await db.update_user_param(message.from_user.id,'credits',info[4]+bet):
+            logging.info('выигрыш начислен')
+            await message.answer(f'*совершен перевод в размере {bet}*')
+        else:
+            logging.info('ошибка начисления кредитов')
+            await message.answer('*ошибка перевода*')
         return 1
     else:
         await message.answer('Мой ход')
@@ -123,7 +129,7 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
                 await message.answer(f'Я выбрал {bot_choice}')
 
                 while True:
-                    res = await dice_war(bet, choice, message, bot_choice)
+                    res = await dice_war(bet, choice, message, bot_choice,db=db)
                     if res == 3:
                         continue
                     elif res == 1 or res == 2:
