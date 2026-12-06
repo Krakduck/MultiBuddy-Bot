@@ -4,6 +4,8 @@ from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from database import UserDatabase
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from aiogram.utils.keyboard import InlineKeyboardBuilder
+from aiogram.types import InlineKeyboardButton
 import logging
 import time
 import random
@@ -50,7 +52,7 @@ async def delete_user(message: Message, state: FSMContext, db: UserDatabase):
     else:
         await message.answer("Напишите да/нет")
 
-    await state.clear()
+    await state.clear(Delete.waiting_for_delete)
 
 @router.message(Answer.waiting_for_answer)
 async def process_answer(message: Message, db: UserDatabase, state: FSMContext):
@@ -58,7 +60,7 @@ async def process_answer(message: Message, db: UserDatabase, state: FSMContext):
     if await db.update_user_param(message.from_user.id,'auto_answer',text):
         await message.answer('Фраза успешно изменена!')
 
-    await state.clear()
+    await state.clear(Answer.waiting_for_answer)
 
 @router.message(Citation.waiting_for_citation)
 async def process_someone_citations(message: Message, db: UserDatabase, state: FSMContext):
@@ -73,7 +75,7 @@ async def process_someone_citations(message: Message, db: UserDatabase, state: F
     else:
         await message.answer("Отправь ТОЛЬКО юз человека ")
 
-    await state.clear()
+    await state.clear(Citation.waiting_for_citation)
 
 @router.message(CreateEvent.waiting_for_event)
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext, scheduler: AsyncIOScheduler):
@@ -104,20 +106,20 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
     else:
         await message.answer('Ошибка добавления!')
 
-    await state.clear()
+    await state.clear(CreateEvent.waiting_for_event)
 
 @router.message(BetDiceWar.waiting_for_bet_dice_war)
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext):
     logging.info("активировано состояние BetDiceWar.waiting_for_bet_dice_war")
-    bet=0
-    choice=0
     if message.text:
         choice,bet = message.text.strip().split()
         if choice.isdigit() and bet.isdigit():
             choice = int(choice)
             bet = int(bet)
             if 1<=choice<=6 and bet>0:
-                bot_choice = random.randint(1, 6)
+                ch =[1,2,3,4,5,6]
+                ch.remove(choice)
+                bot_choice = random.choice(ch)
                 await message.answer(f'Я выбрал {bot_choice}')
 
                 while True:
@@ -126,6 +128,13 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
                         continue
                     elif res == 1 or res == 2:
                         logging.info('while true завершен')
+                        builder = InlineKeyboardBuilder()
+                        builder.add(InlineKeyboardButton(
+                            text="Стоп",
+                            callback_data="stop_dice_war"
+                        ))
+                        builder.adjust(1)
+                        await message.answer("Хочешь продолжить? Если да - делай выбор, ставку!", reply_markup=builder.as_markup())
                         break
             else:
                 await message.answer('Ну логически подумай, у кубика 6 сторон, значит ты должен загадать число от 1 до 6. А ставка должна быть больше 0')

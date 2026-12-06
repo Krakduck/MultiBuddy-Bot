@@ -19,6 +19,13 @@ async def process_all_citations(callback: CallbackQuery, state: FSMContext):
     await callback.message.answer("Сначала загадай число и сделай ставку. Я сделаю такую же. Напиши сначала загаданное число, потом ставку")
     await state.set_state(BetDiceWar.waiting_for_bet_dice_war)
 
+@router.callback_query(F.data == "stop_dice_war")
+async def process_all_citations(callback: CallbackQuery, state: FSMContext):
+    logging.info('сработал callback continue_dice_war')
+    await callback.answer()
+    await callback.message.answer("Игра завершена")
+    await state.clear_state(BetDiceWar.waiting_for_bet_dice_war)
+
 @router.callback_query(F.data == "all_citations")
 async def process_all_citations(callback: CallbackQuery, db: UserDatabase):
     await callback.answer()
