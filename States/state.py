@@ -15,11 +15,11 @@ async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int
 
 async def dice_war(bet,choice,message: Message,bot_choice):
     logging.info('обработчик ходов dice_war запущен')
-    if choice.isdigit() and bet>=0:
+    if 1<=choice<=6 and bet>=0:
         msg = await message.answer_dice(emoji="🎲")
         time.sleep(1000)
         value = msg.dice.value
-        if value == int(choice):
+        if value == choice:
             message.answer('Ты выиграл...')
             #начисляем кредиты игроку
             return 1
@@ -108,18 +108,21 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext):
     logging.info("активировано состояние BetDiceWar.waiting_for_bet_dice_war")
     bet=0
-    choice=''
+    choice=0
     if message.text.strip().isdigit():
-        bet,choice = message.text.strip().split()
+        choice,bet = message.text.strip().split()
         bet=int(bet)
+        choice=int(choice)
+    else:
+        await message.answer('Неверные входные данные')
 
     bot_choice = random.randint(1,6)
-    message.answer(f'Я выбрал {bot_choice}')
+    await message.answer(f'Я выбрал {bot_choice}')
 
     while True:
         res = await dice_war(bet,choice,message,bot_choice)
         if res ==0:
-            message.answer('Неверные входные данные')
+            await message.answer('Неверные входные данные')
         elif res ==3:
             continue
 
