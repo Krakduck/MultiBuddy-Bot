@@ -19,20 +19,23 @@ async def dice_war(bet,choice,message: Message,bot_choice):
     time.sleep(5)
     value = msg.dice.value
     if value == choice:
-        message.answer('Ты выиграл...')
+        logging.info('Игрок выиграл')
+        await message.answer('Ты выиграл...')
         #начисляем кредиты игроку
         return 1
     else:
-        message.answer('Мой ход')
+        await message.answer('Мой ход')
         msg = await message.answer_dice(emoji="🎲")
         time.sleep(5)
         value = msg.dice.value
         if value == bot_choice:
-            message.answer('Я выиграл! ЛООХ!')
+            logging.info('Игрок проиграл')
+            await message.answer('Я выиграл! ЛООХ!')
             # забираем кредиты у игрока
             return 2
         else:
-            message.answer('Играем дальше!')
+            logging.info('игра продолжается')
+            await message.answer('Играем дальше!')
             return 3
 
 
@@ -122,6 +125,7 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
                     if res == 3:
                         continue
                     elif res == 1 or res == 2:
+                        logging.info('while true завершен')
                         break
             else:
                 await message.answer('Ну логически подумай, у кубика 6 сторон, значит ты должен загадать число от 1 до 6. А ставка должна быть больше 0')
