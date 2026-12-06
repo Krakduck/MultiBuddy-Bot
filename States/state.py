@@ -15,27 +15,26 @@ async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int
 
 async def dice_war(bet,choice,message: Message,bot_choice):
     logging.info('обработчик ходов dice_war запущен')
-    if 1<=choice<=6 and bet>=0:
+    msg = await message.answer_dice(emoji="🎲")
+    time.sleep(1000)
+    value = msg.dice.value
+    if value == choice:
+        message.answer('Ты выиграл...')
+        #начисляем кредиты игроку
+        return 1
+    else:
+        message.answer('Мой ход')
         msg = await message.answer_dice(emoji="🎲")
         time.sleep(1000)
         value = msg.dice.value
-        if value == choice:
-            message.answer('Ты выиграл...')
-            #начисляем кредиты игроку
-            return 1
+        if value == bot_choice:
+            message.answer('Я выиграл! ЛООХ!')
+            # забираем кредиты у игрока
+            return 2
         else:
-            message.answer('Мой ход')
-            msg = await message.answer_dice(emoji="🎲")
-            time.sleep(1000)
-            value = msg.dice.value
-            if value == bot_choice:
-                message.answer('Я выиграл! ЛООХ!')
-                # забираем кредиты у игрока
-                return 2
-            else:
-                message.answer('Играем дальше!')
-                return 3
-    return 0
+            message.answer('Играем дальше!')
+            return 3
+
 
 @router.message(Delete.waiting_for_delete)
 async def delete_user(message: Message, state: FSMContext, db: UserDatabase):
@@ -109,22 +108,27 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
     logging.info("активировано состояние BetDiceWar.waiting_for_bet_dice_war")
     bet=0
     choice=0
-    if message.text.strip().isdigit():
+    if message.text:
         choice,bet = message.text.strip().split()
-        bet=int(bet)
-        choice=int(choice)
-    else:
-        await message.answer('Неверные входные данные')
+        if choice.isdigit() and bet.isdigit():
+            choice = int(choice)
+            bet = int(bet)
+            if 1<=choice<=6 and bet>0:
+                bot_choice = random.randint(1, 6)
+                await message.answer(f'Я выбрал {bot_choice}')
 
-    bot_choice = random.randint(1,6)
-    await message.answer(f'Я выбрал {bot_choice}')
+                while True:
+                    res = await dice_war(bet, choice, message, bot_choice)
+                    if res == 3:
+                        continue
+                    elif res == 1 or res == 2:
+                        break
+            else:
+                await message.answer('Ну логически подумай, у кубика 6 сторон, значит ты должен загадать число от 1 до 6. А ставка должна быть больше 0')
+        else:
+            await message.answer('Ты должен написать числа!')
 
-    while True:
-        res = await dice_war(bet,choice,message,bot_choice)
-        if res ==0:
-            await message.answer('Неверные входные данные')
-        elif res ==3:
-            continue
+
 
     #number=''
     #if message.text:
