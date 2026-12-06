@@ -16,7 +16,7 @@ async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int
 async def dice_war(bet,choice,message: Message,bot_choice):
     logging.info('обработчик ходов dice_war запущен')
     msg = await message.answer_dice(emoji="🎲")
-    time.sleep(1000)
+    time.sleep(5)
     value = msg.dice.value
     if value == choice:
         message.answer('Ты выиграл...')
