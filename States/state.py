@@ -15,13 +15,9 @@ async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int
     if await db.event_continue_streak(event_id):
         await bot.send_message(chat_id=chat_id, text="⏰ Серия продлена!")
 
-async def dice_war(bet,choice,message: Message,bot_choice, db: UserDatabase):
-    logging.info('обработчик ходов dice_war запущен')
-    info = await db.get_user(message.from_user.id)
-    if info is None:
-        logging.info('ошибка получения данных пользователя')
-        await message.answer('Хмм... какая-то проблема. У меня нет о тебе никаких данных. Так мы играть не сможем')
-        return 0
+async def dice_war(bet,choice,message: Message,bot_choice, credits, db: UserDatabase):
+    #logging.info('обработчик ходов dice_war запущен')
+
     msg = await message.answer_dice(emoji="🎲")
     time.sleep(4)
     value = msg.dice.value
@@ -29,7 +25,7 @@ async def dice_war(bet,choice,message: Message,bot_choice, db: UserDatabase):
     if value == choice:
         logging.info('Игрок выиграл')
         await message.answer('Ты выиграл...')
-        if await db.update_user_param(message.from_user.id,'credits',info['credits']+bet):
+        if await db.update_user_param(message.from_user.id,'credits',credits+bet):
             logging.info('выигрыш начислен')
             await message.answer(f'*совершен перевод в размере {bet}*')
         else:
@@ -44,7 +40,7 @@ async def dice_war(bet,choice,message: Message,bot_choice, db: UserDatabase):
         if value == bot_choice:
             logging.info('Игрок проиграл')
             await message.answer('Я выиграл! ЛООХ!')
-            if await db.update_user_param(message.from_user.id, 'credits', info['credits'] - bet):
+            if await db.update_user_param(message.from_user.id, 'credits', credits - bet):
                 logging.info('деньги проиграны')
                 await message.answer(f'ты мне должен {bet} кредитов')
             else:
@@ -128,6 +124,12 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
 async def process_create_event(message: Message, db: UserDatabase, state: FSMContext):
     logging.info("активировано состояние BetDiceWar.waiting_for_bet_dice_war")
     if message.text:
+        info = await db.get_user(message.from_user.id)
+        if info is None:
+            logging.info('ошибка получения данных пользователя')
+            await message.answer('Хмм... какая-то проблема. У меня нет о тебе никаких данных. Так мы играть не сможем')
+            state.clear()
+
         choice,bet = message.text.strip().split()
         if choice.isdigit() and bet.isdigit():
             choice = int(choice)
@@ -139,7 +141,7 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
                 await message.answer(f'Я выбрал {bot_choice}')
 
                 while True:
-                    res = await dice_war(bet, choice, message, bot_choice,db=db)
+                    res = await dice_war(bet, choice, message, bot_choice,info['credits'],db=db)
                     if res == 3:
                         continue
                     elif res == 1 or res == 2:
@@ -151,10 +153,6 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
                         ))
                         builder.adjust(1)
                         await message.answer("Хочешь продолжить? Если да - делай выбор, ставку!", reply_markup=builder.as_markup())
-                        break
-                    elif res == 0:
-                        logging.info('while true завершен с ошибкой')
-                        state.clear()
                         break
             else:
                 await message.answer('Ну логически подумай, у кубика 6 сторон, значит ты должен загадать число от 1 до 6. А ставка должна быть больше 0')

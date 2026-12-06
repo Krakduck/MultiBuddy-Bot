@@ -21,7 +21,7 @@ async def process_all_citations(callback: CallbackQuery, state: FSMContext):
 
 @router.callback_query(F.data == "stop_dice_war")
 async def process_all_citations(callback: CallbackQuery, state: FSMContext):
-    logging.info('сработал callback continue_dice_war')
+    logging.info('сработал callback stop_dice_war')
     await callback.answer()
     await callback.message.answer("Игра завершена")
     await state.clear()
