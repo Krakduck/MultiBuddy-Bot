@@ -24,7 +24,7 @@ async def dice_war(bet,choice,message: Message,bot_choice, db: UserDatabase):
         logging.info('Игрок выиграл')
         await message.answer('Ты выиграл...')
         info  = await db.get_user(message.from_user.id)
-        if await db.update_user_param(message.from_user.id,'credits',info[4]+bet):
+        if await db.update_user_param(message.from_user.id,'credits',info['credits']+bet):
             logging.info('выигрыш начислен')
             await message.answer(f'*совершен перевод в размере {bet}*')
         else:

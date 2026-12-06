@@ -16,7 +16,7 @@ router = Router()
 async def process_all_citations(callback: CallbackQuery, state: FSMContext):
     logging.info('сработал callback dice_war')
     await callback.answer()
-    await callback.message.answer("Сначала загадай число и сделай ставку. Я сделаю такую же. Напиши сначала загаданное число, потом ставку")
+    await callback.message.answer("Загадай грань кубика и сделай ставку. напиши все одним сообщением")
     await state.set_state(BetDiceWar.waiting_for_bet_dice_war)
 
 @router.callback_query(F.data == "stop_dice_war")
