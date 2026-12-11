@@ -16,7 +16,7 @@ async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int
         await bot.send_message(chat_id=chat_id, text="⏰ Серия продлена!")
 
 async def dice_war(bet,choice,message: Message,bot_choice, credits, db: UserDatabase, player_value):
-
+    await asyncio.sleep(4)
     if player_value == choice:
         logging.info('Игрок выиграл')
         await message.answer('Ты выиграл...')
@@ -142,7 +142,7 @@ async def process_dice_war(message: Message, db: UserDatabase, state: FSMContext
                 await message.answer(f'Я выбрал {bot_choice}. Теперь бросай кубик!')
                 await state.set_state(DiceWar.waiting_for_player_roll)
 
-@router.message(DiceWar.waiting_for_player_roll, F.dice.emoji == "🎲")
+@router.message(DiceWar.waiting_for_player_roll, F.dice.emoji == "🎲")# сверяет пришедшее сообщение F.dice.emoji == "🎲"
 async def process_player_roll(message: Message,db: UserDatabase,state: FSMContext):
     player_value = message.dice.value
 

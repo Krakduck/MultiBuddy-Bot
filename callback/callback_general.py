@@ -49,16 +49,16 @@ async def delete_all(callback: CallbackQuery, db: UserDatabase):
         except Exception:
             await callback.message.answer("Что-то пошло не так")
 
-@router.callback_query(F.data == "delete_all")
-async def delete_all(callback: CallbackQuery, state: FSMContext):
+@router.callback_query(F.data == "del_profile")
+async def del_profile(callback: CallbackQuery, state: FSMContext):
     if callback.from_user.id == admin_id:
         builder = InlineKeyboardBuilder()
         builder.add(InlineKeyboardButton(text="Снести всю базу", callback_data="delete_all"))
         builder.add(InlineKeyboardButton(text="Удалить себя", callback_data="delete_admin"))
         builder.adjust(1)
-        await callback.message.answer('Что именно удалить?', reply_markup=builder.as_markup())
+        await callback.message.edit_text('Что именно удалить?', reply_markup=builder.as_markup())
     else:
-        await callback.message.answer("Вы уверены, что хотите удалить аккаунт? Напишите да/нет")
+        await callback.message.edit_text("Вы уверены, что хотите удалить аккаунт? Напишите да/нет")
         await state.set_state(Delete.waiting_for_delete)
 
 @router.callback_query(F.data == "user_info")
