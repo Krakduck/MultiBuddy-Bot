@@ -140,6 +140,7 @@ async def process_dice_war(message: Message, db: UserDatabase, state: FSMContext
                     credits=info['credits']
                 )
                 await message.answer(f'Я выбрал {bot_choice}. Теперь бросай кубик!')
+                await state.set_state(DiceWar.waiting_for_player_roll)
 
 @router.message(DiceWar.waiting_for_player_roll, F.dice.emoji == "🎲")
 async def process_player_roll(message: Message,db: UserDatabase,state: FSMContext):

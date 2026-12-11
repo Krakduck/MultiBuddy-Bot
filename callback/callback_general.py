@@ -3,6 +3,10 @@ from aiogram.filters import Command
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
+from aiogram.utils.keyboard import InlineKeyboardBuilder
+from aiogram.types import InlineKeyboardButton
+from config import admin_id
+from States.group import Delete
 
 from database import UserDatabase
 
@@ -17,8 +21,8 @@ def format_user_profile(user_data: dict) -> str:
         f"Счет: {user_data['credits']}\n"
     )
 
-@router.callback_query(F.data == "delete_admin")
-async def delete_admin(callback: CallbackQuery, db: UserDatabase):
+@router.callback_query(F.data == "delete_me")
+async def delete_me(callback: CallbackQuery, db: UserDatabase):
     await callback.answer()
     if await db.delete_user(callback.from_user.id):
         try:
@@ -44,6 +48,18 @@ async def delete_all(callback: CallbackQuery, db: UserDatabase):
             await callback.message.edit_text("Что-то пошло не так")
         except Exception:
             await callback.message.answer("Что-то пошло не так")
+
+@router.callback_query(F.data == "delete_all")
+async def delete_all(callback: CallbackQuery, state: FSMContext):
+    if callback.from_user.id == admin_id:
+        builder = InlineKeyboardBuilder()
+        builder.add(InlineKeyboardButton(text="Снести всю базу", callback_data="delete_all"))
+        builder.add(InlineKeyboardButton(text="Удалить себя", callback_data="delete_admin"))
+        builder.adjust(1)
+        await callback.message.answer('Что именно удалить?', reply_markup=builder.as_markup())
+    else:
+        await callback.message.answer("Вы уверены, что хотите удалить аккаунт? Напишите да/нет")
+        await state.set_state(Delete.waiting_for_delete)
 
 @router.callback_query(F.data == "user_info")
 async def process_user_info(callback: CallbackQuery, db: UserDatabase):

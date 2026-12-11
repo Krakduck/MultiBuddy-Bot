@@ -5,8 +5,6 @@ from aiogram.fsm.context import FSMContext
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
 from database import UserDatabase
-from States.group import Delete
-from config import admin_id
 
 router = Router()
 
@@ -30,23 +28,15 @@ async def call_menu(message: Message):
         callback_data="user_info"
     ))
     builder.add(InlineKeyboardButton(
+        text="Удалить профиль",
+        callback_data="del_profile"
+    ))
+    builder.add(InlineKeyboardButton(
         text="📝 Задать ответ на пинг",
         callback_data="auto_answer"
     ))
     builder.adjust(1)
     await message.answer( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
-
-@router.message(Command("del_profile"))
-async def del_profile(message: Message, state: FSMContext):
-    if message.from_user.id == admin_id:
-        builder = InlineKeyboardBuilder()
-        builder.add(InlineKeyboardButton(text="Снести всю базу", callback_data="delete_all"))
-        builder.add(InlineKeyboardButton(text="Удалить себя", callback_data="delete_admin"))
-        builder.adjust(1)
-        await message.answer('Что именно удалить?', reply_markup=builder.as_markup())
-    else:
-        await message.answer("Вы уверены, что хотите удалить аккаунт? Напишите да/нет")
-        await state.set_state(Delete.waiting_for_delete)
 
 @router.message(Command("help"))
 async def help_user(message: Message):
