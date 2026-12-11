@@ -17,5 +17,6 @@ class Citation (StatesGroup):
 class CreateEvent (StatesGroup):
     waiting_for_event = State()
 
-class BetDiceWar (StatesGroup):
-    waiting_for_bet_dice_war = State()
+class DiceWar (StatesGroup):
+    waiting_for_bet = State()
+    waiting_for_player_roll = State()

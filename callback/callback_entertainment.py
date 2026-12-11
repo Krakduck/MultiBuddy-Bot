@@ -4,7 +4,7 @@ from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery
 from database import UserDatabase
-from States.group import Citation, BetDiceWar
+from States.group import Citation, DiceWar
 from aiogram.filters.callback_data import CallbackData
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
@@ -17,7 +17,7 @@ async def process_all_citations(callback: CallbackQuery, state: FSMContext):
     logging.info('сработал callback dice_war')
     await callback.answer()
     await callback.message.answer("Загадай грань кубика и сделай ставку. напиши все одним сообщением")
-    await state.set_state(BetDiceWar.waiting_for_bet_dice_war)
+    await state.set_state(DiceWar.waiting_for_bet)
 
 @router.callback_query(F.data == "stop_dice_war")
 async def process_all_citations(callback: CallbackQuery, state: FSMContext):

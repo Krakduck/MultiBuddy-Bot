@@ -1,5 +1,6 @@
-from States.group import Citation, CreateEvent, Delete, Answer, BetDiceWar
-from aiogram import Router,Bot
+import asyncio
+from States.group import Citation, CreateEvent, Delete, Answer, DiceWar
+from aiogram import Router,Bot,F
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from database import UserDatabase
@@ -7,7 +8,6 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
 import logging
-import time
 import random
 router = Router()
 
@@ -15,16 +15,9 @@ async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int
     if await db.event_continue_streak(event_id):
         await bot.send_message(chat_id=chat_id, text="⏰ Серия продлена!")
 
-async def dice_war(bet,choice,message: Message,bot_choice, credits, db: UserDatabase):
-    #logging.info('обработчик ходов dice_war запущен')
+async def dice_war(bet,choice,message: Message,bot_choice, credits, db: UserDatabase, player_value):
 
-    msg = await message.answer_dice(emoji="🎲")
-    time.sleep(4)
-    value = msg.dice.value
-    logging.info(value)
-    logging.info(value==choice or value==bot_choice)
-
-    if value == choice:
+    if player_value == choice:
         logging.info('Игрок выиграл')
         await message.answer('Ты выиграл...')
         if await db.update_user_param(message.from_user.id,'credits',credits+bet):
@@ -37,7 +30,7 @@ async def dice_war(bet,choice,message: Message,bot_choice, credits, db: UserData
     else:
         await message.answer('Мой ход')
         msg = await message.answer_dice(emoji="🎲")
-        time.sleep(4)
+        await asyncio.sleep(4)
         value = msg.dice.value
         if value == bot_choice:
             logging.info('Игрок проиграл')
@@ -122,8 +115,8 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
 
     await state.clear()
 
-@router.message(BetDiceWar.waiting_for_bet_dice_war)
-async def process_create_event(message: Message, db: UserDatabase, state: FSMContext):
+@router.message(DiceWar.waiting_for_bet)
+async def process_dice_war(message: Message, db: UserDatabase, state: FSMContext):
     logging.info("активировано состояние BetDiceWar.waiting_for_bet_dice_war")
     if message.text:
         info = await db.get_user(message.from_user.id)
@@ -140,38 +133,43 @@ async def process_create_event(message: Message, db: UserDatabase, state: FSMCon
                 ch =[1,2,3,4,5,6]
                 ch.remove(choice)
                 bot_choice = random.choice(ch)
-                await message.answer(f'Я выбрал {bot_choice}')
+                await state.update_data(
+                    bet=bet,
+                    choice=choice,
+                    bot_choice=bot_choice,
+                    credits=info['credits']
+                )
+                await message.answer(f'Я выбрал {bot_choice}. Теперь бросай кубик!')
 
-                while True:
-                    res = await dice_war(bet, choice, message, bot_choice,info['credits'],db=db)
-                    if res == 3:
-                        continue
-                    elif res == 1 or res == 2:
-                        logging.info('while true завершен')
-                        builder = InlineKeyboardBuilder()
-                        builder.add(InlineKeyboardButton(
-                            text="Стоп",
-                            callback_data="stop_dice_war"
-                        ))
-                        builder.adjust(1)
-                        await message.answer("Хочешь продолжить? Если да - делай выбор, ставку!", reply_markup=builder.as_markup())
-                        break
-            else:
-                await message.answer('Ну логически подумай, у кубика 6 сторон, значит ты должен загадать число от 1 до 6. А ставка должна быть больше 0')
-        else:
-            await message.answer('Ты должен написать числа!')
+@router.message(DiceWar.waiting_for_player_roll, F.dice.emoji == "🎲")
+async def process_player_roll(message: Message,db: UserDatabase,state: FSMContext):
+    player_value = message.dice.value
 
+    data = await state.get_data()
 
+    bet = data['bet']
+    choice = data['choice']
+    bot_choice = data['bot_choice']
+    credits = data['credits']
 
-    #number=''
-    #if message.text:
-    #    if message.text in '123456':
-    #        number = message.text
-    #        await message.answer('я сделаю ставку пожалуй нааа...\n'
-    #                             f'число {random.randint(1, 6)}')
-    #    elif 'стоп' in message.text:
-    #        await message.answer('Игра остановлена. Запустите заново через команду')
-    #        state.clear()
-    #elif message.dice and message.dice.emoji=='🎲':
-    #    if message.dice.value == number:
-    #        await message.answer('Ты выиграл! Вот твои заслуженные ')
+    logging.info(f"Игрок выбросил: {player_value}")
+
+    result = await dice_war(
+        bet=bet,
+        choice=choice,
+        player_value=player_value,
+        message=message,
+        bot_choice=bot_choice,
+        credits=credits,
+        db=db
+    )
+
+    if result in (1, 2):
+        await state.set_state(DiceWar.waiting_for_bet)
+        builder = InlineKeyboardBuilder()
+        builder.add(InlineKeyboardButton(
+            text="Стоп",
+            callback_data="stop_dice_war"
+        ))
+        builder.adjust(1)
+        await message.answer("Хочешь продолжить? Если да - делай выбор, ставку!", reply_markup=builder.as_markup())
