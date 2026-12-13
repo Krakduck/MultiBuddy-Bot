@@ -106,4 +106,4 @@ async def echo_message(message: Message, db: UserDatabase):
 @router.message()
 async def reply_message(message: Message, db: UserDatabase):
     if "пошел нахуй" in message.text.strip().lower()  or "пошел на хуй" in message.text.strip().lower() :
-        await message.answer_photo(photo="https://ru.pinterest.com/pin/993747474041128003/",caption="Описание")
+        await message.answer_photo(photo="https://pin.it/6d8PsV4nU",caption="Описание")
