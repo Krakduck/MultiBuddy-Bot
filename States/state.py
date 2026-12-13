@@ -47,7 +47,6 @@ async def dice_war(bet,choice,message: Message,bot_choice, credits, db: UserData
             await message.answer('Играем дальше!')
             return 3
 
-
 @router.message(Delete.waiting_for_delete)
 async def delete_user(message: Message, state: FSMContext, db: UserDatabase):
     if message.text.strip().lower() == "да":

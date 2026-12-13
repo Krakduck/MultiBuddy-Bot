@@ -1,4 +1,4 @@
-from aiogram import Router
+from aiogram import Router,F
 from aiogram.filters import Command
 from aiogram.types import Message
 import logging
@@ -86,20 +86,24 @@ async def counter(message: Message):
     builder.adjust(1)
     await message.answer( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
 
-@router.message()
+@router.message(F.text.startwith('@'))
 async def echo_message(message: Message, db: UserDatabase):
-    if message.text and '@' in message.text:
-        text = message.text.split()
-        words = [i for i in text if '@' in i]
-        for word in words:
-            logging.info(word)
-            tg_id =await db.get_user_by_username(word)
-            logging.info(f"tg_id {tg_id}")
-            data=await db.get_user(tg_id)
-            logging.info(f"ответ пользователя {data}")
-            if data:
-                mes=data['auto_answer']
-                if mes is None:
-                    continue
-                else:
-                    await message.answer(f'{word} тебе ответил: "{mes}"')
+    text = message.text.split()
+    words = [i for i in text if '@' in i]
+    for word in words:
+        logging.info(word)
+        tg_id =await db.get_user_by_username(word)
+        logging.info(f"tg_id {tg_id}")
+        data=await db.get_user(tg_id)
+        logging.info(f"ответ пользователя {data}")
+        if data:
+            mes=data['auto_answer']
+            if mes is None:
+                 continue
+            else:
+                await message.answer(f'{word} тебе ответил: "{mes}"')
+
+@router.message()
+async def reply_message(message: Message, db: UserDatabase):
+    if "пошел нахуй" in message.text.strip().lower()  or "пошел на хуй" in message.text.strip().lower() :
+        await message.answer_photo(photo="https://ru.pinterest.com/pin/993747474041128003/",caption="Описание")

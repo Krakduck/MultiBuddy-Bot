@@ -7,7 +7,6 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
 from config import admin_id
 from States.group import Delete
-import html
 
 from database import UserDatabase
 
@@ -70,7 +69,7 @@ async def process_user_info(callback: CallbackQuery, db: UserDatabase):
     if user:
         text = format_user_profile(user)
         try:
-            await callback.message.edit_text(text) #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+            await callback.message.edit_text(text)
         except Exception:
             await callback.message.answer(text)
     else:
