@@ -176,5 +176,7 @@ async def process_player_roll(message: Message,db: UserDatabase,state: FSMContex
         await message.answer("Хочешь продолжить? Если да - делай выбор, ставку!", reply_markup=builder.as_markup())
 
 @router.message(Help.waiting_for_help)
-async def process_help(message: Message):
-    await message.bot.send_message(admin_id, message.text)
+async def process_help(message: Message, db: UserDatabase):
+    info= await db.get_user(message.from_user.id)
+    username = info["username"]
+    await message.bot.send_message(admin_id, f'\"{message.text}\"\n- от {username}')

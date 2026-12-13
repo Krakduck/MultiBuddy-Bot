@@ -14,7 +14,7 @@ router = Router()
 @router.message(Command("stop"))
 async def stop(message: Message,state: FSMContext):
     await message.answer('Все ожидания сброшены')
-    await state.clear_state()
+    await state.clear()
 
 @router.message(Command('start'))
 async def start_reg(message: Message, db: UserDatabase):

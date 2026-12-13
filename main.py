@@ -22,10 +22,8 @@ async def main():
     dp=Dispatcher()
     db=UserDatabase()
 
-    # 1. Инициализируем ЕДИНОЕ соединение с БД перед созданием таблиц
     await db.connect()
 
-    # 2. Подключаем обработчики
     dp.include_router(router)
     dp.include_router(general.router)
     dp.include_router(state.router)

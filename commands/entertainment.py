@@ -7,6 +7,10 @@ from database import UserDatabase
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
 import random
+from google import genai
+from config import api_key
+
+client = genai.Client(api_key=api_key)
 
 with open('all_image_links.txt') as f:
     s = f.readlines()
@@ -111,6 +115,14 @@ async def echo_message(message: Message, db: UserDatabase):
 async def echo_message(message: Message):
     rs=random.choice(s)
     await message.answer_photo(photo=rs)
+
+@router.message(Command("ask"))
+async def ask_genai(message: Message):
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents="Привет! Расскажи короткую шутку."
+    )
+    message.answer(response)
 
 @router.message()
 async def reply_message(message: Message):
