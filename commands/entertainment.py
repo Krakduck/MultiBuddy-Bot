@@ -7,7 +7,7 @@ from database import UserDatabase
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
 import random
-from google-genai import genai
+from google import genai
 from config import api_key
 
 client = genai.Client(api_key=api_key)
