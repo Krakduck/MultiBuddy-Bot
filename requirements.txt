@@ -1,4 +1,4 @@
-aiogram==3.13.1
+aiogram==3.24.0
 aiosqlite==0.20.0
 APScheduler
 google-genai==3.9.0
