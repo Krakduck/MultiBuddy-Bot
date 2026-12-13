@@ -53,9 +53,11 @@ async def call_menu(message: Message):
     await message.answer( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
 
 @router.message(Command("help"))
-async def help_user(state: FSMContext):
+async def help_user(message: Message,state: FSMContext):
+    await message.answer('Напиши, что передать админу (по поводу мемов не писать. Ему лень их чистить)')
     await state.set_state(Help.waiting_for_help)
 
 @router.message(Command("stop"))
-async def stop(state: FSMContext):
+async def stop(message: Message,state: FSMContext):
+    await message.answer('Все ожидания сброшены')
     await state.clear_state()
