@@ -20,3 +20,6 @@ class CreateEvent (StatesGroup):
 class DiceWar (StatesGroup):
     waiting_for_bet = State()
     waiting_for_player_roll = State()
+
+class Help (StatesGroup):
+    waiting_for_help = State()

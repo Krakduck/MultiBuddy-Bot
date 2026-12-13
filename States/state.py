@@ -1,5 +1,5 @@
 import asyncio
-from States.group import Citation, CreateEvent, Delete, Answer, DiceWar
+from States.group import Citation, CreateEvent, Delete, Answer, DiceWar, Help
 from aiogram import Router,Bot,F
 from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
@@ -9,6 +9,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
 import logging
 import random
+from config import admin_id
 router = Router()
 
 async def scheduled_task(bot: Bot, chat_id: int, db: UserDatabase, event_id: int):
@@ -173,3 +174,7 @@ async def process_player_roll(message: Message,db: UserDatabase,state: FSMContex
         ))
         builder.adjust(1)
         await message.answer("Хочешь продолжить? Если да - делай выбор, ставку!", reply_markup=builder.as_markup())
+
+@router.message(Help.waiting_for_help)
+async def process_help(bot:Bot,message: Message):
+    bot.send_message(admin_id, message.text)

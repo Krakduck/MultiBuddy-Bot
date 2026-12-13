@@ -4,7 +4,10 @@ from aiogram.types import Message
 from aiogram.fsm.context import FSMContext
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
+from aiogram.fsm.context import FSMContext
+from States.group import Help
 from database import UserDatabase
+from config import admin_id
 
 router = Router()
 
@@ -14,11 +17,22 @@ async def start_reg(message: Message, db: UserDatabase):
         user_id = message.from_user.id
         name = f"@{message.from_user.username}" if message.from_user.username else f"Пользователь_{message.from_user.id}"
         is_admin = False
-        if user_id == 1422346075:
+        if user_id == admin_id:
             is_admin = True
         await db.add_user(user_id, is_admin, name, None, 1000)
-        await message.answer('Пожалуйста, измените имя в настройках профиля, чтобы участники беседы понимали кто Вы')
-    await help_user(message)
+
+    help_text = (
+        "/event — Меню управления событиями. Позволяет создавать и удалять трекеры, а также продлевать серии дней вручную или автоматически.\n\n"
+        "/save — Сохранить сообщение в базу цитат.\n"
+        "/citations — Посмотреть все сохраненные цитаты или найти фразы конкретного человека.\n\n"
+        "/profile — Настройки твоего профиля.\n"
+        "/random — Выбрать случайного участника беседы.\n"
+        "/all — Тегнуть всех зарегистрированных участников чата.\n"
+        "/mems — рандомный мем.\n"
+        "/help — написать админу.\n"
+        "/stop — аварийная команда для отключения всех состояния ожидания сообщения"
+    )
+    await message.answer(help_text, parse_mode="Markdown")
 
 @router.message(Command("profile"))
 async def call_menu(message: Message):
@@ -39,28 +53,9 @@ async def call_menu(message: Message):
     await message.answer( "Выбери, что тебя интересует 👇", reply_markup=builder.as_markup())
 
 @router.message(Command("help"))
-async def help_user(message: Message):
-    help_text = (
-        "🤖 **Многофункциональный Бот-Помощник**\n\n"
+async def help_user(state: FSMContext):
+    await state.set_state(Help.waiting_for_help)
 
-        "💰 **РАСХОДЫ И ДОЛГИ**\n"
-        "🔹 /spent — Добавить новую трату (например: `1000 пицца все` или `25 вода @username`).\n"
-        "🔹 /debts — Показать баланс чата и оптимальную цепочку переводов для закрытия долгов.\n"
-        "🔹 /clear_debt — Сбросить всю историю трат группы (доступно только админам).\n\n"
-
-        "📅 **ОТ СЛЕЖИВАНИЕ СОБЫТИЙ И СЕРИЙ**\n"
-        "🔹 /event — Меню управления событиями. Позволяет создавать и удалять трекеры, а также продлевать серии дней вручную или автоматически.\n\n"
-
-        "💬 **ЦИТАТНИК**\n"
-        "🔹 /save — Сохранить сообщение в базу цитат (вызывать *в ответ* на нужное сообщение).\n"
-        "🔹 /citations — Посмотреть все сохраненные цитаты или найти фразы конкретного человека.\n\n"
-
-        "⚙️ **ПРОЧЕЕ И НАСТРОЙКИ**\n"
-        "🔹 /profile — Настройки твоего профиля (изменение имени, установка автоответа на пинг).\n"
-        "🔹 /random — Выбрать случайного участника беседы.\n"
-        "🔹 /all — Тегнуть всех зарегистрированных участников чата.\n"
-        "🔹 /del_profile — Удалить свой аккаунт или очистить базу (для админов)."
-    )
-    await message.answer(help_text, parse_mode="Markdown")
-
-
+@router.message(Command("stop"))
+async def stop(state: FSMContext):
+    await state.clear_state()
