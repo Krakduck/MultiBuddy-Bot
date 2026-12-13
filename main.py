@@ -27,8 +27,8 @@ async def main():
 
     # 2. Подключаем обработчики
     dp.include_router(router)
-    dp.include_router(state.router)
     dp.include_router(general.router)
+    dp.include_router(state.router)
     dp.include_router(entertainment.router)
     dp.include_router(callback_general.router)
     dp.include_router(callback_entertainment.router)

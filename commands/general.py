@@ -11,6 +11,11 @@ from config import admin_id
 
 router = Router()
 
+@router.message(Command("stop"))
+async def stop(message: Message,state: FSMContext):
+    await message.answer('Все ожидания сброшены')
+    await state.clear_state()
+
 @router.message(Command('start'))
 async def start_reg(message: Message, db: UserDatabase):
     if await db.get_user(message.from_user.id) is None:
@@ -56,8 +61,3 @@ async def call_menu(message: Message):
 async def help_user(message: Message,state: FSMContext):
     await message.answer('Напиши, что передать админу (по поводу мемов не писать. Ему лень их чистить)')
     await state.set_state(Help.waiting_for_help)
-
-@router.message(Command("stop"))
-async def stop(message: Message,state: FSMContext):
-    await message.answer('Все ожидания сброшены')
-    await state.clear_state()
