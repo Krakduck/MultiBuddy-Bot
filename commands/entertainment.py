@@ -6,6 +6,10 @@ import html
 from database import UserDatabase
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.types import InlineKeyboardButton
+import random
+
+with open('all_image_links.txt') as f:
+    s = f.readlines()
 
 router = Router()
 
@@ -103,7 +107,13 @@ async def echo_message(message: Message, db: UserDatabase):
             else:
                 await message.answer(f'{word} тебе ответил: "{mes}"')
 
+@router.message(Command("mems"))
+async def echo_message(message: Message):
+    rs=random.choice(s)
+    await message.answer_photo(photo=rs)
+
 @router.message()
-async def reply_message(message: Message, db: UserDatabase):
-    if "пошел нахуй" in message.text.strip().lower()  or "пошел на хуй" in message.text.strip().lower() :
-        await message.answer_photo(photo="https://i.pinimg.com/736x/d2/12/3c/d2123c4a02915a160a1bcb0d6d450919.jpg",caption="Описание")
+async def reply_message(message: Message):
+    s=message.text.strip().lower()
+    if "пошел нахуй" in s or "пошел на хуй" in s :
+        await message.answer_photo(photo="https://i.pinimg.com/736x/d2/12/3c/d2123c4a02915a160a1bcb0d6d450919.jpg")

@@ -36,15 +36,12 @@ async def main():
 
     logging.basicConfig( level=logging.INFO, format="%(asctime)s - %(levelname)s - %(name)s - %(message)s")
 
-    # 3. А вот так мы запускаем создание таблицы при старте!
     print("Создаем таблицы в базе данных...")
     await db.create_table()
 
-    # Инициализируем планировщик
     scheduler = AsyncIOScheduler(timezone="Europe/Moscow")
     scheduler.start()
 
-    # 4. Запускаем бота (polling)
     print("Бот успешно запущен!")
     await dp.start_polling(bot,db=db, scheduler=scheduler)
 

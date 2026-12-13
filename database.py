@@ -6,8 +6,10 @@ logging.basicConfig( level=logging.INFO, format="%(asctime)s - %(levelname)s - %
 class UserDatabase:
     def __init__(self):
         # Определяем путь к БД
-        self.db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bot_users.db') #bothost
-        #self.db_path = '/data/bot_users.db'  # amvera
+        try:
+            self.db_path = '/data/bot_users.db'  # amvera
+        except:
+            self.db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bot_users.db') #bothost
         #self.db_path = 'bot_users.db'       #пк
         self.connection = None  # Здесь будем хранить наше единое соединение
 
