@@ -122,7 +122,8 @@ async def ask_genai(message: Message):
         model="gemini-3.5-flash-lite",
         contents="Привет! Расскажи короткую шутку."
     )
-    message.answer(response)
+    await message.answer(response.text)
+    await message.answer(response.candidates)
 
 @router.message()
 async def reply_message(message: Message):
