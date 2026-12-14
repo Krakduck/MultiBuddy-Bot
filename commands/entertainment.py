@@ -10,6 +10,8 @@ import random
 from google import genai
 from config import api_key
 
+target_words=['схуяли','че это','пошел на хуй', "пошел нахуй", "иди нахуй", "иди на хуй", "ну ты", "подумай", "даун", "долбаеб"]
+
 client = genai.Client(api_key=api_key)
 
 with open('all_image_links.txt') as f:
@@ -123,10 +125,35 @@ async def ask_genai(message: Message):
         contents="Привет! Расскажи короткую шутку."
     )
     await message.answer(response.text)
-    await message.answer(response.candidates)
 
 @router.message()
-async def reply_message(message: Message):
-    s=message.text.strip().lower()
-    if "пошел нахуй" in s or "пошел на хуй" in s :
-        await message.answer_photo(photo="https://i.pinimg.com/736x/d2/12/3c/d2123c4a02915a160a1bcb0d6d450919.jpg")
+async def reply_message(message: Message, db: UserDatabase):
+    flag=False
+    context = await db.get_context(message.chat.id)
+    if len(context)>5:
+        flag=False
+        text_context = f'Вот контекст:\n'
+        for mes in context:
+            user = mes['telegram_id']
+            txt = mes['text']
+            text_context += f'пользователь {user}: {txt}\n'
+
+        content = "ты - собеседник в группе с друзьями. твоя задача проанализировать кусок контекста и придумать, что сказать. ты можешь подкалывать собеседников (преимущетсвенно именно это. даже в спорах подкалывать или в любо форме говорить кто не прав. опять же, лучше не в самой культурной форме), реагировать на смешные истории/споры, как живой человек.  можешь пользоваться любой лексикой, в том числе бранной. старайся не отвечать правильно и стандартизированно, как ии."+text_context
+
+
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=content
+        )
+        await message.answer(response.text)
+        await db.delete_context(message.chat.id)
+
+    else:
+        if any(word.lower() in message.text.lower() for word in target_words):
+            flag=True
+
+        if flag:
+            if await db.add_context(message.chat.id,message.from_user.id, message.text):
+                logging.info('контекст добавлен')
+            else:
+                logging.info('ошибка добавления контекста')

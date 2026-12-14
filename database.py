@@ -52,6 +52,12 @@ class UserDatabase:
                                         text TEXT NOT NULL,
                                         counter_type TEXT NOT NULL
                                     ) ''')
+                await cursor.execute('''
+                                    CREATE TABLE IF NOT EXISTS context (
+                                        chat_id INTEGER NOT NULL,
+                                        telegram_id INTEGER NOT NULL,
+                                        text TEXT NOT NULL
+                                    ) ''')
                 await connection.commit()
 
     async def add_user(self, telegram_id, is_admin, username,auto_answer,credits ):
@@ -274,7 +280,6 @@ class UserDatabase:
             async with aiosqlite.connect(self.db_path) as connection:
                 async with connection.cursor() as cursor:
                     await cursor.execute(
-                        # Предположим, что параметр называется 'counter_value'
                         "UPDATE events SET streak = streak + ? WHERE id = ?",
                         (value_to_add, event_id)
                     )
@@ -282,4 +287,57 @@ class UserDatabase:
             return True
         except Exception as e:
             logging.info(f"{event_id}: {e}")
+            return False
+
+    async def add_context(self,chat_id,telegram_id,text):
+        try:
+            async with aiosqlite.connect(self.db_path) as connection:
+                async with connection.cursor() as cursor:
+                    await cursor.execute(
+                        'INSERT INTO events (chat_id,telegram_id,text) VALUES (?, ?,?)',
+                        (telegram_id,text)
+                    )
+                    await connection.commit()
+            return True
+
+        except Exception as e:
+            logging.info(f"Ошибка добавления: {e}")
+            return False
+
+    async def get_context(self,chat_id):
+        try:
+            async with aiosqlite.connect(self.db_path) as connection:
+                async with connection.cursor() as cursor:
+                    await cursor.execute(
+                        'SELECT * FROM context WHERE chat_id = ?',
+                        ()
+                    )
+                    result =await cursor.fetchall()
+
+            if result:
+                logging.info(f"RESULT ИЗ БАЗЫ: {result}")
+                return [
+                    {
+                        'chat_id': row[0],
+                        'telegram_id': row[1],
+                        'text': row[2]
+                    }
+                    for row in result
+                ]
+            return None
+        except Exception as e:
+            logging.info(f"Ошибка поиска: {e}")
+            return None
+
+    async def delete_context(self,chat_id):
+        try:
+            async with aiosqlite.connect(self.db_path) as connection:
+                async with connection.cursor() as cursor:
+                    query = f"DELETE FROM context WHERE chat_id = ?"
+                    await cursor.execute(query)
+                    await connection.commit()
+
+            return True
+        except Exception as e:
+            logging.info(f"ошибка:{e}")
             return False
